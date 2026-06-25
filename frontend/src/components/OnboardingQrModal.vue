@@ -28,7 +28,12 @@ defineEmits<{
 }>()
 
 const copiedValue = ref<string | null>(null)
-const hasWifiSsid = computed(() => props.state.wifiSsid.trim().length > 0)
+const hasRequiredFields = computed(() => {
+  return props.state.wifiSsid.trim().length > 0 &&
+         props.state.wifiPassword.trim().length > 0 &&
+         props.state.mqttHost.trim().length > 0 &&
+         props.state.mqttPort.trim().length > 0
+})
 
 async function copyValue(label: string, value: string) {
   if (!value) return
@@ -46,42 +51,58 @@ async function copyValue(label: string, value: string) {
 </script>
 
 <template>
-  <ModalShell title="ESP32 Onboarding Setup" max-width="max-w-2xl" @close="$emit('close')">
+  <ModalShell title="ESP32 Onboarding Setup" max-width="max-w-3xl" @close="$emit('close')">
     <template #header>
       <div>
-        <h3 class="text-lg font-bold text-stone-800">ESP32 Onboarding Setup</h3>
-        <p class="text-xs text-stone-500 mt-0.5">Pre-fill configuration for: <span class="font-mono font-bold text-[#2d6a4f]">{{ state.deviceName }}</span></p>
+        <h3 class="text-lg font-bold text-text-primary">ESP32 Onboarding Setup</h3>
+        <p class="text-xs text-text-muted mt-0.5">Pre-fill configuration for: <span class="font-mono font-bold text-brand">{{ state.deviceName }}</span></p>
       </div>
     </template>
 
     <div class="grid gap-6 md:grid-cols-2">
       <div class="space-y-4">
         <div>
-          <h4 class="text-xs font-bold text-[#2d6a4f] uppercase tracking-wider mb-2">Network Credentials</h4>
+          <h4 class="text-xs font-bold text-brand uppercase tracking-wider mb-2">Network Credentials</h4>
           <div class="space-y-3">
             <div>
-              <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">Wi-Fi SSID (Required)</label>
-              <input v-model="state.wifiSsid" class="w-full rounded-xl border border-[#cbd5c4] px-3 py-2 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]" placeholder="e.g. MyWiFiNetwork" required>
-              <p v-if="!hasWifiSsid" class="mt-1 text-xxs font-semibold text-amber-700">Enter the Wi-Fi network name to generate the setup QR.</p>
+              <label class="block text-xxs font-bold uppercase tracking-wider text-text-muted mb-1">
+                SSID <span class="text-red-500">*</span>
+              </label>
+              <input
+                v-model="state.wifiSsid"
+                class="w-full rounded-xl border px-3 py-2 text-xs focus:ring-1 focus:outline-none text-text-primary"
+                :class="!state.wifiSsid.trim() ? 'border-validation-border focus:border-validation-focus focus:ring-validation-focus' : 'border-card-border bg-card-bg focus:border-brand focus:ring-brand'"
+                placeholder="e.g. MyWiFiNetwork"
+                required
+              >
             </div>
             <div>
-              <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">Wi-Fi Password (Optional for open networks)</label>
-              <input v-model="state.wifiPassword" type="password" class="w-full rounded-xl border border-[#cbd5c4] px-3 py-2 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]" placeholder="Wi-Fi Password">
+              <label class="block text-xxs font-bold uppercase tracking-wider text-text-muted mb-1">
+                Password <span class="text-red-500">*</span>
+              </label>
+              <input
+                v-model="state.wifiPassword"
+                type="password"
+                class="w-full rounded-xl border px-3 py-2 text-xs focus:ring-1 focus:outline-none text-text-primary"
+                :class="!state.wifiPassword.trim() ? 'border-validation-border focus:border-validation-focus focus:ring-validation-focus' : 'border-card-border bg-card-bg focus:border-brand focus:ring-brand'"
+                placeholder="Wi-Fi Password"
+                required
+              >
             </div>
           </div>
         </div>
 
-        <div class="rounded-xl border border-stone-200 bg-stone-50 p-3 space-y-3">
-          <h4 class="text-xs font-bold text-[#2d6a4f] uppercase tracking-wider">Connection & Identity</h4>
+        <div class="rounded-xl border border-panel-border bg-panel-bg p-3 space-y-3">
+          <h4 class="text-xs font-bold text-brand uppercase tracking-wider">Connection & Identity</h4>
 
           <div class="grid grid-cols-2 gap-2">
             <!-- Device Token -->
             <div class="space-y-1">
-              <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500">Device Token</label>
+              <label class="block text-xxs font-bold uppercase tracking-wider text-text-muted">Device Token</label>
               <div class="flex gap-1.5">
-                <input :value="state.deviceToken" readonly class="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-xxs font-mono text-stone-700">
-                <button class="inline-flex size-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-500 hover:text-[#2d6a4f]" type="button" aria-label="Copy device token" @click="copyValue('token', state.deviceToken)">
-                  <Check v-if="copiedValue === 'token'" class="size-3.5 text-[#2d6a4f]" />
+                <input :value="state.deviceToken" readonly class="min-w-0 flex-1 rounded-lg border border-panel-border bg-card-bg px-2 py-1.5 text-xxs font-mono text-text-secondary">
+                <button class="inline-flex size-8 items-center justify-center rounded-lg border border-panel-border bg-card-bg text-text-muted hover:text-text-primary" type="button" aria-label="Copy device token" @click="copyValue('token', state.deviceToken)">
+                  <Check v-if="copiedValue === 'token'" class="size-3.5 text-brand" />
                   <Copy v-else class="size-3.5" />
                 </button>
               </div>
@@ -89,11 +110,11 @@ async function copyValue(label: string, value: string) {
 
             <!-- Device Key -->
             <div class="space-y-1">
-              <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500">Device Key</label>
+              <label class="block text-xxs font-bold uppercase tracking-wider text-text-muted">Device Key</label>
               <div class="flex gap-1.5">
-                <input :value="state.deviceKey" readonly class="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-xxs font-mono text-stone-700">
-                <button class="inline-flex size-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-500 hover:text-[#2d6a4f]" type="button" aria-label="Copy device key" @click="copyValue('deviceKey', state.deviceKey)">
-                  <Check v-if="copiedValue === 'deviceKey'" class="size-3.5 text-[#2d6a4f]" />
+                <input :value="state.deviceKey" readonly class="min-w-0 flex-1 rounded-lg border border-panel-border bg-card-bg px-2 py-1.5 text-xxs font-mono text-text-secondary">
+                <button class="inline-flex size-8 items-center justify-center rounded-lg border border-panel-border bg-card-bg text-text-muted hover:text-text-primary" type="button" aria-label="Copy device key" @click="copyValue('deviceKey', state.deviceKey)">
+                  <Check v-if="copiedValue === 'deviceKey'" class="size-3.5 text-brand" />
                   <Copy v-else class="size-3.5" />
                 </button>
               </div>
@@ -101,55 +122,70 @@ async function copyValue(label: string, value: string) {
           </div>
 
           <!-- MQTT Broker settings inside the same card, styled beautifully -->
-          <div class="border-t border-stone-200/80 pt-3 space-y-3">
-            <span class="block text-xxs font-bold uppercase tracking-wider text-stone-500">MQTT Broker Settings</span>
+          <div class="border-t border-panel-border pt-3 space-y-3">
+            <span class="block text-xxs font-bold uppercase tracking-wider text-text-muted">MQTT Broker Settings</span>
             <div class="grid grid-cols-3 gap-2">
               <div class="col-span-2">
-                <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">MQTT Host</label>
-                <input v-model="state.mqttHost" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]">
+                <label class="block text-xxs font-bold uppercase tracking-wider text-text-muted mb-1">
+                  Host <span class="text-red-500">*</span>
+                </label>
+                <input
+                  v-model="state.mqttHost"
+                  class="w-full rounded-xl border px-2 py-1.5 text-xs focus:ring-1 focus:outline-none text-text-primary"
+                  :class="!state.mqttHost.trim() ? 'border-validation-border focus:border-validation-focus focus:ring-validation-focus' : 'border-card-border bg-card-bg focus:border-brand focus:ring-brand'"
+                  required
+                >
               </div>
               <div>
-                <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">MQTT Port</label>
-                <input v-model="state.mqttPort" type="number" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]">
+                <label class="block text-xxs font-bold uppercase tracking-wider text-text-muted mb-1">
+                  Port <span class="text-red-500">*</span>
+                </label>
+                <input
+                  v-model="state.mqttPort"
+                  type="number"
+                  class="w-full rounded-xl border px-2 py-1.5 text-xs focus:ring-1 focus:outline-none text-text-primary"
+                  :class="!state.mqttPort.trim() ? 'border-validation-border focus:border-validation-focus focus:ring-validation-focus' : 'border-card-border bg-card-bg focus:border-brand focus:ring-brand'"
+                  required
+                >
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label for="onboardingMqttUsername" class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">MQTT Username (Optional)</label>
-                <input id="onboardingMqttUsername" v-model="state.mqttUsername" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]" placeholder="Username">
+                <label for="onboardingMqttUsername" class="block text-xxs font-bold uppercase tracking-wider text-text-muted mb-1">Username (Optional)</label>
+                <input id="onboardingMqttUsername" v-model="state.mqttUsername" class="w-full rounded-xl border border-card-border bg-card-bg px-2 py-1.5 text-xs focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none text-text-primary" placeholder="Username">
               </div>
               <div>
-                <label for="onboardingMqttPassword" class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">MQTT Password (Optional)</label>
-                <input id="onboardingMqttPassword" v-model="state.mqttPassword" type="password" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]" placeholder="Password">
+                <label for="onboardingMqttPassword" class="block text-xxs font-bold uppercase tracking-wider text-text-muted mb-1">Password (Optional)</label>
+                <input id="onboardingMqttPassword" v-model="state.mqttPassword" type="password" class="w-full rounded-xl border border-card-border bg-card-bg px-2 py-1.5 text-xs focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none text-text-primary" placeholder="Password">
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="flex flex-col items-center justify-between rounded-2xl bg-stone-50 p-4 border border-stone-200 text-center">
+      <div class="flex flex-col items-center justify-between rounded-2xl bg-panel-bg p-4 border border-panel-border text-center">
         <div class="flex flex-col items-center justify-center flex-grow">
-          <div class="mb-3 rounded-xl bg-white p-3 shadow-md border border-stone-150">
-            <img v-if="hasWifiSsid && qrCode" :src="qrCode" alt="ESP32 onboarding QR" class="size-44">
-            <QrCode v-else class="size-12 text-stone-400 animate-pulse" />
+          <div class="mb-3 rounded-xl bg-white p-3 shadow-md border border-panel-border">
+            <img v-if="hasRequiredFields && qrCode" :src="qrCode" alt="ESP32 onboarding QR" class="size-44">
+            <QrCode v-else class="size-12 text-text-muted animate-pulse" />
           </div>
-          <h4 class="text-sm font-bold text-stone-800">{{ hasWifiSsid ? 'Scan this QR Code' : 'Wi-Fi Required' }}</h4>
-          <p class="mt-1 text-xxs text-stone-500 max-w-xs leading-relaxed">
-            <template v-if="hasWifiSsid">
+          <h4 class="text-sm font-bold text-text-primary">{{ hasRequiredFields ? 'Scan this QR Code' : 'Setup Required' }}</h4>
+          <p class="mt-1 text-xxs text-text-muted max-w-xs leading-relaxed">
+            <template v-if="hasRequiredFields">
               Pre-filled credentials are saved inside browser memory and synchronized into this QR.
             </template>
             <template v-else>
-              Enter the Wi-Fi network name before scanning or copying setup values.
+              Enter SSID, Password, MQTT Host, and Port to generate the setup QR.
             </template>
           </p>
         </div>
 
-        <div class="mt-4 w-full border-t border-stone-200 pt-3 text-left">
-          <span class="text-xxs font-bold text-[#2d6a4f] uppercase tracking-wide">Onboarding Steps:</span>
-          <ol class="mt-1 list-decimal list-inside text-xxs text-stone-600 space-y-1 leading-normal">
+        <div class="mt-4 w-full border-t border-panel-border pt-3 text-left">
+          <span class="text-xxs font-bold text-brand uppercase tracking-wide">Onboarding Steps:</span>
+          <ol class="mt-1 list-decimal list-inside text-xxs text-text-secondary space-y-1 leading-normal">
             <li>Power up your ESP32 board.</li>
-            <li>Connect your phone/tablet to the <code class="bg-white px-1 py-0.5 rounded border border-stone-200 font-mono">plantage-setup</code> network.</li>
+            <li>Connect your phone/tablet to the <code class="bg-card-bg text-text-primary px-1 py-0.5 rounded border border-panel-border font-mono">plantage-setup</code> network.</li>
             <li>Scan this QR using your phone's native camera. Open the URL.</li>
             <li>The setup fields are prefilled. Tap <b>Save and reboot</b>.</li>
           </ol>
@@ -157,8 +193,8 @@ async function copyValue(label: string, value: string) {
       </div>
     </div>
 
-    <div class="mt-6 flex justify-end border-t border-stone-100 pt-4">
-      <button class="rounded-lg bg-[#2d6a4f] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1e4d35] cursor-pointer" type="button" @click="$emit('close')">
+    <div class="mt-6 flex justify-end border-t border-panel-border pt-4">
+      <button class="rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-hover cursor-pointer" type="button" @click="$emit('close')">
         Done
       </button>
     </div>

@@ -1,8 +1,80 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  color: #17201a;
-  background: #f7f7f2;
+  --validation-border: #fca5a5; /* red-300 */
+  --validation-focus: #ef4444; /* red-500 */
+  --app-bg: #f4f6f3;
+  --app-text: #17201a;
+  --card-bg: #ffffff;
+  --card-border: #cbd5c4;
+  --panel-bg: #f4f6f3;
+  --panel-border: #e5e7eb; /* stone-200 */
+  --text-primary: #1c1917; /* stone-900 */
+  --text-secondary: #44403c; /* stone-700 */
+  --text-muted: #78716c; /* stone-500 */
+  --badge-bg: #eef3ea;
+  --brand: #2d6a4f;
+  --brand-hover: #1e4d35;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --validation-border: #991b1b; /* red-800 */
+    --validation-focus: #dc2626; /* red-600 */
+    --app-bg: #0d0f0e;
+    --app-text: #e2e8f0;
+    --card-bg: #151816;
+    --card-border: #242c20;
+    --panel-bg: #191c1a;
+    --panel-border: #2e352c;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #64748b;
+    --badge-bg: #1b2b1e;
+    --brand: #52b788;
+    --brand-hover: #40916c;
+  }
+}
+
+:root.dark {
+  --validation-border: #991b1b; /* red-800 */
+  --validation-focus: #dc2626; /* red-600 */
+  --app-bg: #0d0f0e;
+  --app-text: #e2e8f0;
+  --card-bg: #151816;
+  --card-border: #242c20;
+  --panel-bg: #191c1a;
+  --panel-border: #2e352c;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #64748b;
+  --badge-bg: #1b2b1e;
+  --brand: #52b788;
+  --brand-hover: #40916c;
+}
+
+@theme {
+  --color-validation-border: var(--validation-border);
+  --color-validation-focus: var(--validation-focus);
+  --color-app-bg: var(--app-bg);
+  --color-app-text: var(--app-text);
+  --color-card-bg: var(--card-bg);
+  --color-card-border: var(--card-border);
+  --color-panel-bg: var(--panel-bg);
+  --color-panel-border: var(--panel-border);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-badge-bg: var(--badge-bg);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+}
+
+:root {
+  color: var(--app-text);
+  background-color: var(--app-bg);
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;

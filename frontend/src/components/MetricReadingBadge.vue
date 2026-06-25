@@ -8,7 +8,7 @@ defineProps<{
 </script>
 
 <template>
-  <span class="font-bold text-[#1f5635] bg-white px-1.5 py-0.5 rounded border border-stone-200 shadow-sm">
+  <span class="whitespace-nowrap font-bold text-brand bg-card-bg px-1.5 py-0.5 rounded border border-card-border shadow-sm">
     {{ formatReading(reading) }}
   </span>
 </template>

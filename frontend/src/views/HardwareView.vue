@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CirclePlus, Cpu, QrCode, Save, Trash2 } from '@lucide/vue'
+import { CirclePlus, Cpu, QrCode, Pencil, Trash2 } from '@lucide/vue'
 import { ref } from 'vue'
 import type { Metric, MetricReading, SensorDevice } from '../api'
 import MetricReadingBadge from '../components/MetricReadingBadge.vue'
@@ -20,7 +20,6 @@ defineProps<{
 
 defineEmits<{
   addDevice: []
-  addMetric: [deviceId: string]
   editDevice: [device: SensorDevice]
   deleteDevice: [device: SensorDevice]
   requestSetupToken: [device: SensorDevice]
@@ -35,12 +34,12 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
   <div class="space-y-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 class="text-lg font-bold text-stone-800">Metric Devices</h2>
-        <p class="text-sm text-stone-500 font-medium">Provision ESP32 boards, configure metrics, and view live telemetry.</p>
+        <h2 class="text-lg font-bold text-text-primary">Metric Devices</h2>
+        <p class="text-sm text-text-muted font-medium">Provision ESP32 boards, configure metrics, and view live telemetry.</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button
-          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#2d6a4f] px-3.5 text-sm font-semibold text-white hover:bg-[#1e4d35] transition-colors shadow-sm cursor-pointer"
+          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-brand px-3.5 text-sm font-semibold text-white hover:bg-brand-hover transition-colors shadow-sm cursor-pointer"
           type="button"
           @click="$emit('addDevice')"
         >
@@ -52,16 +51,16 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
 
     <div class="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div class="space-y-4">
-        <div v-if="devices.length === 0" class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-stone-200 bg-white px-6 py-16 text-center shadow-sm">
-          <div class="flex size-14 items-center justify-center rounded-full bg-stone-100 text-stone-500 mb-4">
+        <div v-if="devices.length === 0" class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-panel-border bg-card-bg px-6 py-16 text-center shadow-sm">
+          <div class="flex size-14 items-center justify-center rounded-full bg-panel-bg text-text-muted mb-4">
             <Cpu class="size-7" />
           </div>
-          <h3 class="text-base font-bold text-stone-800">No hardware devices</h3>
-          <p class="mt-1 text-sm text-stone-500 max-w-sm">
+          <h3 class="text-base font-bold text-text-primary">No hardware devices</h3>
+          <p class="mt-1 text-sm text-text-muted max-w-sm">
             Add an ESP32 micro-controller board to start receiving live soil moisture measurements.
           </p>
           <button
-            class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#2d6a4f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1e4d35] transition-colors cursor-pointer"
+            class="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover transition-colors cursor-pointer"
             type="button"
             @click="$emit('addDevice')"
           >
@@ -73,91 +72,83 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
           <article
             v-for="device in devices"
             :key="device.id"
-            class="rounded-2xl border border-[#cbd5c4] bg-white p-5 shadow-sm space-y-4"
+            class="rounded-2xl border border-card-border bg-card-bg p-5 shadow-sm space-y-4"
           >
             <div class="flex items-start justify-between gap-3">
               <div>
-                <h3 class="font-bold text-stone-800 text-base">{{ device.name }}</h3>
-                <p class="font-mono text-xs text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded inline-block mt-1">Key: {{ device.deviceKey }}</p>
-                <p class="mt-1.5 text-xs text-stone-500">
-                  Last seen: <span class="font-bold text-stone-700">{{ device.lastSeenAt || 'Never' }}</span>
+                <h3 class="font-bold text-text-primary text-base">{{ device.name }}</h3>
+                <p class="font-mono text-xs text-text-muted bg-panel-bg px-1.5 py-0.5 rounded inline-block mt-1">Key: {{ device.deviceKey }}</p>
+                <p class="mt-1.5 text-xs text-text-muted">
+                  Last seen: <span class="font-bold text-text-secondary">{{ device.lastSeenAt || 'Never' }}</span>
                   <span v-if="!device.lastSeenAt" class="block text-xxs font-semibold text-amber-700">Waiting for first reading</span>
                 </p>
               </div>
 
               <div class="flex shrink-0 gap-0.5">
-                <button class="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition-colors cursor-pointer" type="button" title="Rotate setup token / Show QR" @click="pendingSetupDevice = device">
+                <button class="rounded-lg p-1.5 text-text-muted hover:bg-panel-bg hover:text-text-primary transition-colors cursor-pointer" type="button" title="Rotate setup token / Show QR" @click="pendingSetupDevice = device">
                   <QrCode class="size-4" />
                 </button>
-                <button class="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition-colors cursor-pointer" type="button" title="Edit Device" @click="$emit('editDevice', device)">
-                  <Save class="size-4" />
+                <button class="rounded-lg p-1.5 text-text-muted hover:bg-panel-bg hover:text-text-primary transition-colors cursor-pointer" type="button" title="Edit Device" @click="$emit('editDevice', device)">
+                  <Pencil class="size-4" />
                 </button>
-                <button class="rounded-lg p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer" type="button" title="Delete Device" @click="$emit('deleteDevice', device)">
+                <button class="rounded-lg p-1.5 text-text-muted hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer" type="button" title="Delete Device" @click="$emit('deleteDevice', device)">
                   <Trash2 class="size-4" />
                 </button>
               </div>
             </div>
 
-            <div class="border-t border-stone-100 pt-3 space-y-2">
+            <div class="border-t border-panel-border pt-3 space-y-2">
               <div class="flex items-center justify-between">
-                <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider">Configured Metrics</h4>
-                <button
-                  class="inline-flex items-center gap-1 text-xxs font-bold text-[#2d6a4f] hover:text-[#1e4d35] transition-colors cursor-pointer"
-                  type="button"
-                  @click="$emit('addMetric', device.id)"
-                >
-                  <CirclePlus class="size-3" />
-                  Add Metric
-                </button>
+                <h4 class="text-xs font-bold text-text-muted uppercase tracking-wider">Configured Metrics</h4>
               </div>
 
               <div
                 v-for="metric in metricsByDeviceId[device.id] ?? []"
                 :key="metric.id"
-                class="flex items-center justify-between rounded-xl bg-stone-50 border border-stone-200/60 px-3 py-2 text-xs"
+                class="flex items-center justify-between rounded-xl bg-panel-bg border border-panel-border px-3 py-2 text-xs"
               >
                 <div>
-                  <div class="font-bold text-stone-800 flex items-center flex-wrap gap-1">
+                  <div class="font-bold text-text-primary flex items-center flex-wrap gap-1">
                     <span>{{ metric.name }}</span>
-                    <span v-if="metricAssignments[metric.id]" class="text-xxs text-[#2d6a4f] bg-[#eef5f0] border border-[#d2e4d6] px-1.5 py-0.5 rounded font-semibold scale-90 origin-left">
+                    <span v-if="metricAssignments[metric.id]" class="text-xxs text-brand bg-badge-bg border border-card-border px-1.5 py-0.5 rounded font-semibold scale-90 origin-left">
                       Linked: {{ metricAssignments[metric.id].plantName }}
                     </span>
                   </div>
-                  <div class="text-stone-500 font-mono text-xxs mt-0.5">Key: {{ metric.metricKey }} · Type: {{ getMetricLabel(metric.type) }}</div>
+                  <div class="text-text-muted font-mono text-xxs mt-0.5">Key: {{ metric.metricKey }} · Type: {{ getMetricLabel(metric.type) }}</div>
                 </div>
 
                 <div class="flex items-center gap-1">
                   <MetricReadingBadge class="mr-1" :reading="latestReadings[metric.id]" />
-                  <button class="rounded p-1 text-stone-400 hover:bg-stone-200 hover:text-stone-700 cursor-pointer" type="button" title="Edit Metric" @click="$emit('editMetric', metric)">
-                    <Save class="size-3.5" />
+                  <button class="rounded p-1 text-text-muted hover:bg-panel-bg hover:text-text-primary cursor-pointer" type="button" title="Edit Metric" @click="$emit('editMetric', metric)">
+                    <Pencil class="size-3.5" />
                   </button>
-                  <button class="rounded p-1 text-stone-400 hover:bg-red-50 hover:text-red-600 cursor-pointer" type="button" title="Delete Metric" @click="$emit('deleteMetric', metric)">
+                  <button class="rounded p-1 text-text-muted hover:bg-red-50 hover:text-red-600 cursor-pointer" type="button" title="Delete Metric" @click="$emit('deleteMetric', metric)">
                     <Trash2 class="size-3.5" />
                   </button>
                 </div>
               </div>
-              <div v-if="(metricsByDeviceId[device.id] ?? []).length === 0" class="text-xs text-stone-400 italic">No metrics configured on this device yet.</div>
+              <div v-if="(metricsByDeviceId[device.id] ?? []).length === 0" class="text-xs text-text-muted italic">No metrics configured on this device yet.</div>
             </div>
           </article>
         </div>
       </div>
 
-      <div class="rounded-2xl border border-[#cbd5c4] bg-white p-5 shadow-sm space-y-4 self-start">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">MQTT Broker Settings</h3>
-        <p class="text-xs text-stone-600">The ESP32 publishes telemetry data via MQTT. Ensure your local broker is running on the following parameters:</p>
+      <div class="rounded-2xl border border-card-border bg-card-bg p-5 shadow-sm space-y-4 self-start">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-text-muted">MQTT Broker Settings</h3>
+        <p class="text-xs text-text-secondary">The ESP32 publishes telemetry data via MQTT. Ensure your local broker is running on the following parameters:</p>
 
-        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-2 text-xs font-mono text-stone-700">
-          <div><span class="text-stone-400">Host:</span> <span class="font-semibold text-stone-800">localhost</span></div>
-          <div><span class="text-stone-400">Port:</span> <span class="font-semibold text-stone-800">1883</span></div>
+        <div class="bg-panel-bg border border-panel-border rounded-xl p-3 space-y-2 text-xs font-mono text-text-secondary">
+          <div><span class="text-text-muted">Host:</span> <span class="font-semibold text-text-primary">localhost</span></div>
+          <div><span class="text-text-muted">Port:</span> <span class="font-semibold text-text-primary">1883</span></div>
           <div>
-            <span class="text-stone-400">Topic Schema:</span>
-            <span class="font-semibold text-stone-600 text-xxs block mt-0.5 truncate" title="plantage/devices/{deviceKey}/metrics/{metricKey}/readings">
+            <span class="text-text-muted">Topic Schema:</span>
+            <span class="font-semibold text-text-muted text-xxs block mt-0.5 truncate" title="plantage/devices/{deviceKey}/metrics/{metricKey}/readings">
               plantage/devices/+/metrics/+/readings
             </span>
           </div>
         </div>
 
-        <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3.5 text-xs text-emerald-800 space-y-1">
+        <div class="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-800/30 rounded-xl p-3.5 text-xs text-emerald-800 dark:text-emerald-300 space-y-1">
           <div class="font-bold flex items-center gap-1">
             <span>Quick Onboard Guide</span>
           </div>
@@ -169,23 +160,23 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
     </div>
 
     <div v-if="pendingSetupDevice" class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/40 px-4">
-      <div class="w-full max-w-md rounded-xl bg-white p-5 shadow-xl border border-stone-200">
-        <h3 class="text-base font-bold text-stone-800">Generate New Setup Token?</h3>
-        <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+      <div class="w-full max-w-md rounded-xl bg-card-bg p-5 shadow-xl border border-card-border">
+        <h3 class="text-base font-bold text-text-primary">Generate New Setup Token?</h3>
+        <p class="mt-2 text-sm text-text-secondary leading-relaxed">
           This creates a new setup token and invalidates the previous token used by the ESP32. Update
-          <span class="font-semibold text-stone-800">{{ pendingSetupDevice.name }}</span>
+          <span class="font-semibold text-text-primary">{{ pendingSetupDevice.name }}</span>
           with the new QR/token after continuing.
         </p>
         <div class="mt-5 flex justify-end gap-2">
           <button
-            class="rounded-lg border border-stone-200 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
+            class="rounded-lg border border-panel-border px-4 py-2 text-sm font-semibold text-text-secondary hover:bg-panel-bg cursor-pointer"
             type="button"
             @click="pendingSetupDevice = null"
           >
             Cancel
           </button>
           <button
-            class="rounded-lg bg-[#2d6a4f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1e4d35] cursor-pointer"
+            class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover cursor-pointer"
             type="button"
             @click="$emit('requestSetupToken', pendingSetupDevice); pendingSetupDevice = null"
           >

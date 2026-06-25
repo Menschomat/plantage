@@ -37,55 +37,46 @@ const parentDeviceName = computed(() => {
   <ModalShell :title="form.id ? 'Edit Metric' : 'Configure Metric'" @close="$emit('close')">
     <form class="space-y-4" @submit.prevent="$emit('save')">
       <div>
-        <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Parent Device</label>
-        <input :value="parentDeviceName" disabled class="w-full rounded-xl border border-[#cbd5c4] bg-stone-50 px-3 py-2 text-sm text-stone-500 font-semibold cursor-not-allowed focus:outline-none">
+        <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1">Parent Device</label>
+        <input :value="parentDeviceName" disabled class="w-full rounded-xl border border-card-border bg-panel-bg px-3 py-2 text-sm text-text-muted font-semibold cursor-not-allowed focus:outline-none">
       </div>
       <div>
-        <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Metric Name</label>
-        <input v-model="form.name" class="w-full rounded-xl border border-[#cbd5c4] px-3 py-2 text-sm focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f] focus:outline-none" placeholder="e.g. Moisture Pin 1" required @input="$emit('nameInput')">
+        <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1">Metric Name</label>
+        <input v-model="form.name" class="w-full rounded-xl border border-card-border bg-card-bg px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none" placeholder="e.g. Moisture Pin 1" required @input="$emit('nameInput')">
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Metric Type</label>
-          <select v-model="form.type" class="w-full rounded-xl border border-[#cbd5c4] px-3 py-2 text-sm focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f] focus:outline-none bg-white cursor-pointer" required>
-            <option value="soil_moisture">Soil Moisture</option>
-            <option value="temperature">Temperature</option>
-            <option value="humidity">Humidity</option>
-            <option value="light">Ambient Light</option>
-            <option value="custom">Custom...</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Metric Key (Pin)</label>
-          <input v-model="form.metricKey" class="w-full rounded-xl border border-[#cbd5c4] px-3 py-2 text-sm font-mono focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f] focus:outline-none" placeholder="soil-1" required>
-        </div>
-      </div>
-
-      <div v-if="form.type === 'custom'">
-        <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Custom Metric Type</label>
-        <input v-model="form.customType" class="w-full rounded-xl border border-[#cbd5c4] px-3 py-2 text-sm focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f] focus:outline-none" placeholder="e.g. ph_level" required>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Unit</label>
-          <input v-model="form.unit" class="w-full rounded-xl border border-[#cbd5c4] px-3 py-2 text-sm focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f] focus:outline-none" required>
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">Link to Plant</label>
-          <select v-model="form.plantId" class="w-full rounded-xl border border-[#cbd5c4] px-3 py-2 text-sm focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f] focus:outline-none bg-white cursor-pointer">
-            <option :value="null">None (Unassigned)</option>
-            <option v-for="plant in plants" :key="plant.id" :value="plant.id">{{ plant.name }}</option>
-          </select>
+      <!-- Readonly Telemetry Details -->
+      <div class="border-t border-panel-border pt-3 space-y-2 text-xs text-text-muted">
+        <div class="grid grid-cols-3 gap-2 bg-panel-bg rounded-xl p-3 border border-panel-border">
+          <div>
+            <span class="block text-xxs font-bold uppercase tracking-wider text-text-muted/80">Metric Key</span>
+            <span class="font-mono font-semibold text-text-primary">{{ form.metricKey }}</span>
+          </div>
+          <div>
+            <span class="block text-xxs font-bold uppercase tracking-wider text-text-muted/80">Type</span>
+            <span class="font-semibold text-text-primary capitalize">{{ form.type === 'custom' ? form.customType : form.type.replace('_', ' ') }}</span>
+          </div>
+          <div>
+            <span class="block text-xxs font-bold uppercase tracking-wider text-text-muted/80">Unit</span>
+            <span class="font-semibold text-text-primary">{{ form.unit }}</span>
+          </div>
         </div>
       </div>
 
-      <div class="flex justify-end gap-2 border-t border-stone-100 pt-4">
-        <button class="rounded-lg border border-stone-200 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer" type="button" @click="$emit('close')">
+      <!-- Link to Plant -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1">Link to Plant</label>
+        <select v-model="form.plantId" class="w-full rounded-xl border border-card-border bg-card-bg px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none cursor-pointer">
+          <option :value="null">None (Unassigned)</option>
+          <option v-for="plant in plants" :key="plant.id" :value="plant.id">{{ plant.name }}</option>
+        </select>
+      </div>
+
+      <div class="flex justify-end gap-2 border-t border-panel-border pt-4">
+        <button class="rounded-lg border border-card-border px-4 py-2 text-sm font-semibold text-text-secondary hover:bg-panel-bg hover:text-text-primary cursor-pointer" type="button" @click="$emit('close')">
           Cancel
         </button>
-        <button class="inline-flex items-center gap-2 rounded-lg bg-[#2d6a4f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1e4d35] cursor-pointer" type="submit" :disabled="saving">
+        <button class="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover cursor-pointer" type="submit" :disabled="saving">
           <Save class="size-4" />
           {{ saving ? 'Saving...' : 'Save' }}
         </button>

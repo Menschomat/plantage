@@ -6,9 +6,9 @@ import OnboardingQrModal from './OnboardingQrModal.vue'
 import QuickOnboardingModal from './QuickOnboardingModal.vue'
 
 describe('onboarding modals', () => {
-  it('renders new-device quick onboarding and submits', async () => {
+  it('renders unassigned metrics notice when none exist', async () => {
     const user = userEvent.setup()
-    const state = quickState({ useExistingDevice: false })
+    const state = quickState()
     const { emitted } = render(QuickOnboardingModal, {
       props: {
         state,
@@ -17,57 +17,37 @@ describe('onboarding modals', () => {
       },
     })
 
-    expect(screen.getByRole('heading', { name: /connect sensor to monstera/i })).toBeInTheDocument()
-    expect(screen.getByLabelText(/device display name/i)).toHaveValue('Monstera ESP32')
-    expect(screen.getByLabelText(/metric type/i)).toHaveValue('soil_moisture')
+    expect(screen.getByText(/no unassigned sensors found/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /go back/i }))
+    expect(emitted().close).toHaveLength(1)
+  })
 
-    await user.click(screen.getByRole('button', { name: /create sensor setup/i }))
+  it('renders device and metric dropdowns and submits', async () => {
+    const user = userEvent.setup()
+    const state = quickState({
+      selectedDeviceId: 'device-1',
+      selectedMetricId: 'metric-1',
+    })
+    const { emitted } = render(QuickOnboardingModal, {
+      props: {
+        state,
+        devices: [device({ id: 'device-1', name: 'Greenhouse ESP32', deviceKey: 'greenhouse-esp32' })],
+        unassignedMetricsByDevice: {
+          'device-1': [metric({ id: 'metric-1', metricKey: 'soil-1', type: 'soil_moisture' })],
+        },
+      },
+    })
+
+    expect(screen.getByRole('heading', { name: /connect sensor to monstera/i })).toBeInTheDocument()
+    expect(screen.getByLabelText(/select device/i)).toHaveValue('device-1')
+    expect(screen.getByLabelText(/select metric/i)).toHaveValue('metric-1')
+    expect(screen.getByLabelText(/metric display name/i)).toHaveValue('Monstera Soil Moisture')
+
+    await user.click(screen.getByRole('button', { name: /connect sensor/i }))
     expect(emitted().submit).toHaveLength(1)
 
     await user.click(screen.getByRole('button', { name: /cancel/i }))
     expect(emitted().close).toHaveLength(1)
-  })
-
-  it('renders custom quick onboarding fields and loading state', async () => {
-    const state = quickState({
-      metricType: 'custom',
-      metricCustomType: 'ph_level',
-      loading: true,
-    })
-    render(QuickOnboardingModal, {
-      props: {
-        state,
-        devices: [],
-        unassignedMetricsByDevice: {},
-      },
-    })
-
-    expect(screen.getByPlaceholderText(/ph_level/i)).toHaveValue('ph_level')
-    expect(screen.getByRole('button', { name: /setting up/i })).toBeDisabled()
-  })
-
-  it('renders existing device and free metric choices', async () => {
-    const user = userEvent.setup()
-    const state = quickState({
-      useExistingDevice: true,
-      selectedDeviceId: 'device-1',
-      useExistingMetric: true,
-      selectedMetricId: 'metric-1',
-    })
-    render(QuickOnboardingModal, {
-      props: {
-        state,
-        devices: [device()],
-        unassignedMetricsByDevice: { 'device-1': [metric()] },
-      },
-    })
-
-    expect(screen.getByLabelText(/select device/i)).toHaveValue('device-1')
-    expect(screen.getByLabelText(/select metric/i)).toHaveValue('metric-1')
-
-    await user.click(screen.getByLabelText(/add new metric/i))
-    expect(state.useExistingMetric).toBe(false)
-    expect(screen.getByLabelText(/metric key/i)).toBeInTheDocument()
   })
 
   it('shows QR setup fields and MQTT settings', async () => {
@@ -94,7 +74,7 @@ describe('onboarding modals', () => {
     })
 
     expect(screen.queryByAltText('ESP32 onboarding QR')).not.toBeInTheDocument()
-    expect(screen.getAllByText(/enter the wi-fi network name/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/enter ssid, password, mqtt host, and port/i).length).toBeGreaterThan(0)
     expect(screen.getByDisplayValue('token')).toBeInTheDocument()
     expect(screen.getByDisplayValue('greenhouse-esp32')).toBeInTheDocument()
     const writeText = vi.fn().mockResolvedValue(undefined)
@@ -103,11 +83,13 @@ describe('onboarding modals', () => {
     expect(writeText).toHaveBeenCalledWith('token')
 
     await user.type(screen.getByPlaceholderText(/mywifinetwork/i), 'Garden')
+    await user.type(screen.getByPlaceholderText(/wi-fi password/i), 'secret')
     expect(screen.getByAltText('ESP32 onboarding QR')).toBeInTheDocument()
     expect(state.wifiSsid).toBe('Garden')
+    expect(state.wifiPassword).toBe('secret')
 
     expect(screen.getByDisplayValue('localhost')).toBeInTheDocument()
-    expect(screen.getByLabelText(/mqtt username/i)).toHaveValue('')
+    expect(screen.getByLabelText(/^username/i)).toHaveValue('')
 
     await user.click(screen.getByRole('button', { name: /done/i }))
     expect(emitted().close).toHaveLength(1)

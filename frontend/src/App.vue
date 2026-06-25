@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import { Laptop, Moon, Sun } from '@lucide/vue'
 import AppHeader from './components/AppHeader.vue'
 import DeviceFormModal from './components/DeviceFormModal.vue'
 import LocationFormModal from './components/LocationFormModal.vue'
@@ -64,10 +66,61 @@ const {
   unassignedMetricsByDevice,
   loading,
 } = usePlantageStore()
+
+const currentTheme = ref<'light' | 'dark' | 'auto'>('auto')
+
+const updateThemeClasses = (theme: 'light' | 'dark' | 'auto') => {
+  if (theme === 'dark') {
+    document.documentElement.classList.remove('light')
+    document.documentElement.classList.add('dark')
+  } else if (theme === 'light') {
+    document.documentElement.classList.remove('dark')
+    document.documentElement.classList.add('light')
+  } else {
+    document.documentElement.classList.remove('dark', 'light')
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark')
+    } else {
+      document.documentElement.classList.add('light')
+    }
+  }
+}
+
+const toggleTheme = () => {
+  let nextTheme: 'light' | 'dark' | 'auto' = 'auto'
+  if (currentTheme.value === 'auto') {
+    nextTheme = 'light'
+  } else if (currentTheme.value === 'light') {
+    nextTheme = 'dark'
+  } else {
+    nextTheme = 'auto'
+  }
+  
+  localStorage.setItem('theme', nextTheme)
+  currentTheme.value = nextTheme
+  updateThemeClasses(nextTheme)
+}
+
+onMounted(() => {
+  const saved = localStorage.getItem('theme')
+  if (saved === 'light' || saved === 'dark' || saved === 'auto') {
+    currentTheme.value = saved
+  } else {
+    currentTheme.value = 'auto'
+  }
+  updateThemeClasses(currentTheme.value)
+  
+  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+  mediaQuery.addEventListener('change', () => {
+    if (currentTheme.value === 'auto') {
+      updateThemeClasses('auto')
+    }
+  })
+})
 </script>
 
 <template>
-  <main class="min-h-screen bg-[#f4f6f3] text-[#17201a] font-sans antialiased">
+  <main class="min-h-screen bg-app-bg text-app-text font-sans antialiased">
     <AppHeader v-model:active-tab="activeTab" :loading="loading" @refresh="loadData" />
 
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -100,7 +153,6 @@ const {
         :metric-assignments="metricAssignments"
         :latest-readings="latestReadings"
         @add-device="isDeviceModalOpen = true; resetDeviceForm()"
-        @add-metric="(deviceId) => { isMetricModalOpen = true; resetMetricForm(deviceId) }"
         @edit-device="(device) => { editDevice(device); isDeviceModalOpen = true }"
         @delete-device="removeDevice"
         @request-setup-token="rotateDeviceToken"
@@ -161,5 +213,17 @@ const {
       :qr-code="onboardingQr"
       @close="closeOnboarding"
     />
+
+    <!-- Floating Theme Toggle Button -->
+    <button
+      class="fixed bottom-4 left-4 z-50 flex items-center gap-1.5 rounded-full border border-card-border bg-card-bg px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-panel-bg shadow-md cursor-pointer transition-all active:scale-95"
+      type="button"
+      @click="toggleTheme"
+    >
+      <Sun v-if="currentTheme === 'light'" class="size-3.5 text-amber-500" />
+      <Moon v-else-if="currentTheme === 'dark'" class="size-3.5 text-indigo-400" />
+      <Laptop v-else class="size-3.5 text-brand" />
+      <span class="capitalize text-xxs tracking-wide font-bold">{{ currentTheme }}</span>
+    </button>
   </main>
 </template>
