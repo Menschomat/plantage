@@ -5,16 +5,22 @@ import { latestReadings } from '../store/plantageState'
 const SSE_URL = '/api/v1/events/readings'
 const RECONNECT_DELAY_MS = 3000
 
+interface SseMessage {
+  type: 'reading' | 'heartbeat'
+  reading?: MetricReading
+}
+
 /**
  * Opens a persistent Server-Sent Events connection to the backend and patches
  * {@link latestReadings} in-place whenever a new reading arrives.
  *
- * The native EventSource API handles reconnection transparently after network
- * blips. We additionally implement a manual reconnect loop for cases where the
- * backend is temporarily unavailable (e.g. during dev restarts).
+ * The backend emits two event types:
+ *  - `reading`   — a new MetricReading was ingested (patches latestReadings)
+ *  - `heartbeat` — a keep-alive tick every 15 s that flushes proxy buffers and
+ *                  confirms the connection is live (sets connected = true)
  *
- * Multi-tenant note: when tenant scoping is needed, pass a tenantId and append
- * it as a query param to SSE_URL. The backend can then filter its Multi stream.
+ * Multi-tenant note: pass a tenantId as a query param to SSE_URL when needed;
+ * the backend can then filter its Multi stream per tenant.
  */
 export function useReadingsStream() {
   const connected = ref(false)
@@ -27,16 +33,17 @@ export function useReadingsStream() {
 
     source = new EventSource(SSE_URL)
 
-    source.addEventListener('open', () => {
-      connected.value = true
-    })
-
     source.addEventListener('message', (event: MessageEvent) => {
       try {
-        const reading = JSON.parse(event.data) as MetricReading
-        latestReadings.value = {
-          ...latestReadings.value,
-          [reading.metricId]: reading,
+        const msg = JSON.parse(event.data) as SseMessage
+        // Any event (heartbeat or reading) confirms the connection is live.
+        connected.value = true
+
+        if (msg.type === 'reading' && msg.reading) {
+          latestReadings.value = {
+            ...latestReadings.value,
+            [msg.reading.metricId]: msg.reading,
+          }
         }
       } catch {
         // malformed event — ignore
@@ -48,7 +55,6 @@ export function useReadingsStream() {
       source?.close()
       source = null
       // Schedule a manual reconnect attempt after a short delay.
-      // This covers the case where EventSource's own retry gives up.
       if (!destroyed) {
         reconnectTimer = setTimeout(connect, RECONNECT_DELAY_MS)
       }
