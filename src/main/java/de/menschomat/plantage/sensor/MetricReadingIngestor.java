@@ -13,9 +13,11 @@ import java.time.OffsetDateTime;
 @ApplicationScoped
 public class MetricReadingIngestor {
     private final ObjectMapper objectMapper;
+    private final ReadingEventBroadcaster broadcaster;
 
-    public MetricReadingIngestor(ObjectMapper objectMapper) {
+    public MetricReadingIngestor(ObjectMapper objectMapper, ReadingEventBroadcaster broadcaster) {
         this.objectMapper = objectMapper;
+        this.broadcaster = broadcaster;
     }
 
     @Transactional
@@ -57,6 +59,7 @@ public class MetricReadingIngestor {
         reading.persist();
 
         device.lastSeenAt = reading.receivedAt;
+        broadcaster.publish(MetricReadingResponse.from(reading));
         return reading;
     }
 
