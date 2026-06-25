@@ -22,13 +22,11 @@ type OnboardingState = {
 const props = defineProps<{
   state: OnboardingState
   qrCode: string | null
-  showAdvanced: boolean
   metricsByDeviceId: Record<string, Metric[]>
 }>()
 
 defineEmits<{
   close: []
-  'update:showAdvanced': [showAdvanced: boolean]
 }>()
 
 const copiedValue = ref<string | null>(null)
@@ -75,9 +73,10 @@ async function copyValue(label: string, value: string) {
           </div>
         </div>
 
-        <div class="rounded-xl border border-stone-200 bg-stone-50 p-3 space-y-2">
-          <h4 class="text-xs font-bold text-[#2d6a4f] uppercase tracking-wider">Manual Setup Values</h4>
+        <div class="rounded-xl border border-stone-200 bg-stone-50 p-3 space-y-3">
+          <h4 class="text-xs font-bold text-[#2d6a4f] uppercase tracking-wider">Connection & Identity</h4>
 
+          <!-- Device Token -->
           <div class="space-y-1">
             <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500">Device Token</label>
             <div class="flex gap-1.5">
@@ -90,6 +89,7 @@ async function copyValue(label: string, value: string) {
           </div>
 
           <div class="grid grid-cols-2 gap-2">
+            <!-- Device Key -->
             <div class="space-y-1">
               <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500">Device Key</label>
               <div class="flex gap-1.5">
@@ -101,10 +101,16 @@ async function copyValue(label: string, value: string) {
               </div>
             </div>
 
+            <!-- Metric Key (Unified Select and Copy) -->
             <div class="space-y-1">
               <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500">Metric Key</label>
               <div class="flex gap-1.5">
-                <input :value="state.metricKey" readonly class="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-xxs font-mono text-stone-700">
+                <select v-model="state.metricKey" class="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-2 py-1 text-xxs font-sans text-stone-700 focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]">
+                  <option v-for="metric in metricsByDeviceId[state.deviceId ?? ''] ?? []" :key="metric.id" :value="metric.metricKey">
+                    {{ metric.metricKey }}
+                  </option>
+                  <option value="soil-1">soil-1</option>
+                </select>
                 <button class="inline-flex size-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-500 hover:text-[#2d6a4f]" type="button" aria-label="Copy metric key" @click="copyValue('metricKey', state.metricKey)">
                   <Check v-if="copiedValue === 'metricKey'" class="size-3.5 text-[#2d6a4f]" />
                   <Copy v-else class="size-3.5" />
@@ -112,56 +118,30 @@ async function copyValue(label: string, value: string) {
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="pt-1">
-          <button
-            type="button"
-            class="text-xs font-bold text-[#2d6a4f] hover:text-[#1e4d35] flex items-center gap-1 cursor-pointer select-none"
-            @click="$emit('update:showAdvanced', !showAdvanced)"
-          >
-            <span>{{ showAdvanced ? 'Hide Advanced Connection Settings' : 'Show Advanced Connection Settings' }}</span>
-          </button>
-        </div>
+          <!-- MQTT Broker settings inside the same card, styled beautifully -->
+          <div class="border-t border-stone-200/80 pt-3 space-y-3">
+            <span class="block text-xxs font-bold uppercase tracking-wider text-stone-500">MQTT Broker Settings</span>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">MQTT Host</label>
+                <input v-model="state.mqttHost" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]">
+              </div>
+              <div>
+                <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">MQTT Port</label>
+                <input v-model="state.mqttPort" type="number" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]">
+              </div>
+            </div>
 
-        <div v-if="showAdvanced" class="border-t border-stone-100 pt-3 space-y-3">
-          <h4 class="text-xs font-bold text-[#2d6a4f] uppercase tracking-wider mb-2">MQTT Broker & Device Keys</h4>
-
-          <div class="grid grid-cols-3 gap-2">
-            <div class="col-span-2">
-              <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">MQTT Host</label>
-              <input v-model="state.mqttHost" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]">
-            </div>
-            <div>
-              <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">MQTT Port</label>
-              <input v-model="state.mqttPort" type="number" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="onboardingMqttUsername" class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">MQTT Username (Optional)</label>
-              <input id="onboardingMqttUsername" v-model="state.mqttUsername" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]" placeholder="Username">
-            </div>
-            <div>
-              <label for="onboardingMqttPassword" class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">MQTT Password (Optional)</label>
-              <input id="onboardingMqttPassword" v-model="state.mqttPassword" type="password" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]" placeholder="Password">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">Device Key</label>
-              <input :value="state.deviceKey" disabled class="w-full rounded-xl bg-stone-50 border border-stone-200 px-2 py-1.5 text-xs font-mono text-stone-500">
-            </div>
-            <div>
-              <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">Metric Key</label>
-              <select v-model="state.metricKey" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f] bg-white">
-                <option v-for="metric in metricsByDeviceId[state.deviceId ?? ''] ?? []" :key="metric.id" :value="metric.metricKey">
-                  {{ metric.metricKey }} · {{ metric.name }}
-                </option>
-                <option value="soil-1">soil-1</option>
-              </select>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="onboardingMqttUsername" class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">MQTT Username (Optional)</label>
+                <input id="onboardingMqttUsername" v-model="state.mqttUsername" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]" placeholder="Username">
+              </div>
+              <div>
+                <label for="onboardingMqttPassword" class="block text-xxs font-bold uppercase tracking-wider text-stone-500 mb-1">MQTT Password (Optional)</label>
+                <input id="onboardingMqttPassword" v-model="state.mqttPassword" type="password" class="w-full rounded-xl border border-[#cbd5c4] px-2 py-1.5 text-xs focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]" placeholder="Password">
+              </div>
             </div>
           </div>
         </div>

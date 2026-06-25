@@ -70,7 +70,7 @@ describe('onboarding modals', () => {
     expect(screen.getByLabelText(/metric key/i)).toBeInTheDocument()
   })
 
-  it('shows QR setup fields and toggles advanced settings', async () => {
+  it('shows QR setup fields and MQTT settings', async () => {
     const user = userEvent.setup()
     const state = {
       visible: true,
@@ -86,11 +86,10 @@ describe('onboarding modals', () => {
       wifiSsid: '',
       wifiPassword: '',
     }
-    const { emitted, rerender } = render(OnboardingQrModal, {
+    const { emitted } = render(OnboardingQrModal, {
       props: {
         state,
         qrCode: 'data:image/png;base64,abc',
-        showAdvanced: false,
         metricsByDeviceId: { 'device-1': [metric()] },
       },
     })
@@ -107,17 +106,8 @@ describe('onboarding modals', () => {
 
     await user.type(screen.getByPlaceholderText(/mywifinetwork/i), 'Garden')
     expect(screen.getByAltText('ESP32 onboarding QR')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /show advanced/i }))
-
     expect(state.wifiSsid).toBe('Garden')
-    expect(emitted()['update:showAdvanced'][0]).toEqual([true])
 
-    await rerender({
-      state,
-      qrCode: 'data:image/png;base64,abc',
-      showAdvanced: true,
-      metricsByDeviceId: { 'device-1': [metric()] },
-    })
     expect(screen.getByDisplayValue('localhost')).toBeInTheDocument()
     expect(screen.getByLabelText(/mqtt username/i)).toHaveValue('')
 

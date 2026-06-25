@@ -59,7 +59,6 @@ const {
   rotateDeviceToken,
   saving,
   selectedLocationId,
-  showQrAdvanced,
   startQuickOnboarding,
   submitQuickOnboarding,
   unassignedMetricsByDevice,
@@ -158,7 +157,6 @@ const {
 
     <OnboardingQrModal
       v-if="onboarding.visible"
-      v-model:show-advanced="showQrAdvanced"
       :state="onboarding"
       :qr-code="onboardingQr"
       :metrics-by-device-id="metricsByDeviceId"

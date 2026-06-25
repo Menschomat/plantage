@@ -10,7 +10,6 @@ import {
   onboarding,
   onboardingQr,
   quickOnboarding,
-  showQrAdvanced,
 } from './plantageState'
 import { getDefaultMetricUnit, getMetricFormLabel, resolveMetricType, slugify } from '../utils/metricHelpers'
 import { metricsByDeviceId, unassignedMetricsByDevice } from './selectors'
@@ -77,7 +76,6 @@ export function showOnboarding(device: SensorDevice, deviceToken: string) {
 export function closeOnboarding() {
   onboarding.visible = false
   onboardingQr.value = null
-  showQrAdvanced.value = false
 }
 
 function selectFirstUnassignedMetric(deviceId: string | null) {

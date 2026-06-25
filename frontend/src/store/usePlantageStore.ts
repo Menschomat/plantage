@@ -28,7 +28,6 @@ import {
   quickOnboarding,
   saving,
   selectedLocationId,
-  showQrAdvanced,
 } from './plantageState'
 import { createPlantActions, editPlant, resetPlantForm } from './plantsStore'
 import {
@@ -140,7 +139,6 @@ export function usePlantageStore() {
     rotateDeviceToken: deviceActions.rotateDeviceToken,
     saving,
     selectedLocationId,
-    showQrAdvanced,
     startQuickOnboarding,
     submitQuickOnboarding: onboardingActions.submitQuickOnboarding,
     unassignedMetricsByDevice,

@@ -19,7 +19,6 @@ export const isLocationModalOpen = ref(false)
 export const isPlantModalOpen = ref(false)
 export const isDeviceModalOpen = ref(false)
 export const isMetricModalOpen = ref(false)
-export const showQrAdvanced = ref(false)
 
 export const locationForm = reactive({
   id: null as string | null,

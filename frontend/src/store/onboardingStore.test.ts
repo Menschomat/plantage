@@ -8,7 +8,6 @@ import {
   onboarding,
   onboardingQr,
   quickOnboarding,
-  showQrAdvanced,
 } from './plantageState'
 
 vi.mock('qrcode', () => ({
@@ -95,16 +94,14 @@ describe('onboarding store', () => {
     expect(onboardingQr.value).toContain(encodeURIComponent('"pw":""'))
   })
 
-  it('closes onboarding and clears QR/advanced state', () => {
+  it('closes onboarding and clears QR state', () => {
     onboarding.visible = true
     onboardingQr.value = 'qr'
-    showQrAdvanced.value = true
 
     closeOnboarding()
 
     expect(onboarding.visible).toBe(false)
     expect(onboardingQr.value).toBeNull()
-    expect(showQrAdvanced.value).toBe(false)
   })
 
   it('submits quick onboarding by creating device, metric, and assignment', async () => {
