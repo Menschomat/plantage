@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { Cpu, Leaf, RefreshCw } from '@lucide/vue'
+import { Cpu, Leaf } from '@lucide/vue'
 
 defineProps<{
   activeTab: 'dashboard' | 'hardware'
   loading: boolean
+  connected: boolean
 }>()
 
 defineEmits<{
   'update:activeTab': [tab: 'dashboard' | 'hardware']
-  refresh: []
 }>()
 </script>
 
@@ -33,7 +33,7 @@ defineEmits<{
           @click="$emit('update:activeTab', 'dashboard')"
         >
           <Leaf class="size-4" />
-          Plants & Locations
+          Plants &amp; Locations
         </button>
         <button
           class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer"
@@ -46,16 +46,30 @@ defineEmits<{
         </button>
       </div>
 
+      <!-- Live connection status indicator -->
       <div class="flex items-center gap-2">
-        <button
-          class="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-card-border bg-card-bg px-4 text-sm font-semibold text-text-secondary hover:bg-panel-bg hover:text-text-primary active:bg-panel-bg/80 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
-          type="button"
-          :disabled="loading"
-          @click="$emit('refresh')"
+        <div
+          class="flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors"
+          :class="connected
+            ? 'border-emerald-300/60 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:text-emerald-400'
+            : 'border-card-border bg-panel-bg text-text-muted'"
         >
-          <RefreshCw class="size-4" :class="{ 'animate-spin': loading }" aria-hidden="true" />
-          Refresh
-        </button>
+          <!-- Pulsing green dot when connected -->
+          <span
+            class="relative flex size-2 shrink-0"
+            :class="loading ? 'opacity-50' : ''"
+          >
+            <span
+              v-if="connected"
+              class="absolute inline-flex size-full rounded-full bg-emerald-400 opacity-75 animate-ping"
+            />
+            <span
+              class="relative inline-flex size-2 rounded-full"
+              :class="connected ? 'bg-emerald-500' : 'bg-text-muted/40'"
+            />
+          </span>
+          <span>{{ connected ? 'Live' : 'Connecting…' }}</span>
+        </div>
       </div>
     </div>
   </header>

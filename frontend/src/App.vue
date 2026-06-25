@@ -10,6 +10,7 @@ import PlantFormModal from './components/PlantFormModal.vue'
 import QuickOnboardingModal from './components/QuickOnboardingModal.vue'
 import StatusAlert from './components/StatusAlert.vue'
 import { usePlantageStore } from './store/usePlantageStore'
+import { useReadingsStream } from './composables/useReadingsStream'
 import DashboardView from './views/DashboardView.vue'
 import HardwareView from './views/HardwareView.vue'
 
@@ -36,7 +37,6 @@ const {
   isMetricModalOpen,
   isPlantModalOpen,
   latestReadings,
-  loadData,
   locationForm,
   locations,
   metricAssignments,
@@ -66,6 +66,8 @@ const {
   unassignedMetricsByDevice,
   loading,
 } = usePlantageStore()
+
+const { connected: liveConnected } = useReadingsStream()
 
 const currentTheme = ref<'light' | 'dark' | 'auto'>('auto')
 
@@ -121,7 +123,7 @@ onMounted(() => {
 
 <template>
   <main class="min-h-screen bg-app-bg text-app-text font-sans antialiased">
-    <AppHeader v-model:active-tab="activeTab" :loading="loading" @refresh="loadData" />
+    <AppHeader v-model:active-tab="activeTab" :loading="loading" :connected="liveConnected" />
 
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <StatusAlert v-if="error" kind="error" :message="error" @dismiss="error = null" />

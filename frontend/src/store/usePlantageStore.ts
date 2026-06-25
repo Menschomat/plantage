@@ -113,7 +113,6 @@ export function usePlantageStore() {
     isMetricModalOpen,
     isPlantModalOpen,
     latestReadings,
-    loadData,
     loading,
     locationForm,
     locations,
