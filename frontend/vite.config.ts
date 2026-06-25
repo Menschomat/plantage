@@ -12,6 +12,16 @@ export default defineConfig({
   },
   server: {
     proxy: {
+      '/api/v1/events': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        // Disable response buffering so SSE frames reach the browser immediately.
+        configure: (proxy) => {
+          proxy.on('proxyRes', (proxyRes) => {
+            proxyRes.headers['x-accel-buffering'] = 'no'
+          })
+        },
+      },
       '/api': 'http://localhost:8080',
     },
   },
