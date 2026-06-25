@@ -1,0 +1,21 @@
+{
+  "name": "Plantage Quarkus",
+  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "redhat.java",
+        "redhat.vscode-quarkus",
+        "vscjava.vscode-maven",
+        "vscjava.vscode-java-test"
+      ]
+    }
+  },
+  "forwardPorts": [
+    8080
+  ],
+  "postCreateCommand": "./mvnw -q -DskipTests compile"
+}

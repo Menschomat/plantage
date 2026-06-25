@@ -1,0 +1,349 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-locations
+      author: codex
+      changes:
+        - createTable:
+            tableName: locations
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: TEXT
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 002-create-plants
+      author: codex
+      changes:
+        - createTable:
+            tableName: plants
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: species
+                  type: VARCHAR(255)
+              - column:
+                  name: notes
+                  type: TEXT
+              - column:
+                  name: location_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: plants
+            baseColumnNames: location_id
+            constraintName: fk_plants_location
+            referencedTableName: locations
+            referencedColumnNames: id
+            onDelete: RESTRICT
+        - createIndex:
+            tableName: plants
+            indexName: idx_plants_location_id
+            columns:
+              - column:
+                  name: location_id
+
+  - changeSet:
+      id: 003-create-sensor-devices
+      author: codex
+      changes:
+        - createTable:
+            tableName: sensor_devices
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: device_key
+                  type: VARCHAR(128)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: token_hash
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: mqtt_username
+                  type: VARCHAR(255)
+              - column:
+                  name: last_seen_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 004-create-sensors
+      author: codex
+      changes:
+        - createTable:
+            tableName: sensors
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: device_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sensor_key
+                  type: VARCHAR(128)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unit
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: sensors
+            baseColumnNames: device_id
+            constraintName: fk_sensors_device
+            referencedTableName: sensor_devices
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addUniqueConstraint:
+            tableName: sensors
+            columnNames: device_id, sensor_key
+            constraintName: uq_sensors_device_sensor_key
+        - createIndex:
+            tableName: sensors
+            indexName: idx_sensors_device_id
+            columns:
+              - column:
+                  name: device_id
+
+  - changeSet:
+      id: 005-create-plant-sensors
+      author: codex
+      changes:
+        - createTable:
+            tableName: plant_sensors
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: plant_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sensor_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: plant_sensors
+            baseColumnNames: plant_id
+            constraintName: fk_plant_sensors_plant
+            referencedTableName: plants
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: plant_sensors
+            baseColumnNames: sensor_id
+            constraintName: fk_plant_sensors_sensor
+            referencedTableName: sensors
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addUniqueConstraint:
+            tableName: plant_sensors
+            columnNames: plant_id, sensor_id
+            constraintName: uq_plant_sensors_plant_sensor
+        - createIndex:
+            tableName: plant_sensors
+            indexName: idx_plant_sensors_sensor_id
+            columns:
+              - column:
+                  name: sensor_id
+
+  - changeSet:
+      id: 006-create-sensor-readings
+      author: codex
+      changes:
+        - createTable:
+            tableName: sensor_readings
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: sensor_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: measured_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: received_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: raw_value
+                  type: INTEGER
+              - column:
+                  name: numeric_value
+                  type: DOUBLE PRECISION
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unit
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: payload
+                  type: JSONB
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: sensor_readings
+            baseColumnNames: sensor_id
+            constraintName: fk_sensor_readings_sensor
+            referencedTableName: sensors
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: sensor_readings
+            indexName: idx_sensor_readings_sensor_measured_at
+            columns:
+              - column:
+                  name: sensor_id
+              - column:
+                  name: measured_at
+                  descending: true
+
+  - changeSet:
+      id: 007-rename-sensor-to-metric
+      author: codex
+      changes:
+        - renameTable:
+            oldTableName: sensors
+            newTableName: metrics
+        - renameColumn:
+            tableName: metrics
+            oldColumnName: sensor_key
+            newColumnName: metric_key
+        - renameTable:
+            oldTableName: plant_sensors
+            newTableName: plant_metrics
+        - renameColumn:
+            tableName: plant_metrics
+            oldColumnName: sensor_id
+            newColumnName: metric_id
+        - renameTable:
+            oldTableName: sensor_readings
+            newTableName: metric_readings
+        - renameColumn:
+            tableName: metric_readings
+            oldColumnName: sensor_id
+            newColumnName: metric_id

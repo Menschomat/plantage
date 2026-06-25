@@ -1,0 +1,168 @@
+<script setup lang="ts">
+import AppHeader from './components/AppHeader.vue'
+import DeviceFormModal from './components/DeviceFormModal.vue'
+import LocationFormModal from './components/LocationFormModal.vue'
+import MetricFormModal from './components/MetricFormModal.vue'
+import OnboardingQrModal from './components/OnboardingQrModal.vue'
+import PlantFormModal from './components/PlantFormModal.vue'
+import QuickOnboardingModal from './components/QuickOnboardingModal.vue'
+import StatusAlert from './components/StatusAlert.vue'
+import { usePlantageStore } from './store/usePlantageStore'
+import DashboardView from './views/DashboardView.vue'
+import HardwareView from './views/HardwareView.vue'
+
+const {
+  activeTab,
+  assignmentsByPlant,
+  closeOnboarding,
+  deviceForm,
+  devices,
+  editDevice,
+  editLocation,
+  editMetric,
+  editPlant,
+  error,
+  filteredPlants,
+  handleDeviceNameInput,
+  handleMetricNameInput,
+  handleSaveDevice,
+  handleSaveLocation,
+  handleSaveMetric,
+  handleSavePlant,
+  isDeviceModalOpen,
+  isLocationModalOpen,
+  isMetricModalOpen,
+  isPlantModalOpen,
+  latestReadings,
+  loadData,
+  locationForm,
+  locations,
+  metricAssignments,
+  metricForm,
+  metricsByDeviceId,
+  notice,
+  onboarding,
+  onboardingQr,
+  plantCountByLocation,
+  plantForm,
+  plants,
+  quickOnboarding,
+  removeAssignment,
+  removeDevice,
+  removeLocation,
+  removeMetric,
+  removePlant,
+  resetDeviceForm,
+  resetLocationForm,
+  resetMetricForm,
+  resetPlantForm,
+  rotateDeviceToken,
+  saving,
+  selectedLocationId,
+  showQrAdvanced,
+  startQuickOnboarding,
+  submitQuickOnboarding,
+  unassignedMetricsByDevice,
+  loading,
+} = usePlantageStore()
+</script>
+
+<template>
+  <main class="min-h-screen bg-[#f4f6f3] text-[#17201a] font-sans antialiased">
+    <AppHeader v-model:active-tab="activeTab" :loading="loading" @refresh="loadData" />
+
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <StatusAlert v-if="error" kind="error" :message="error" @dismiss="error = null" />
+      <StatusAlert v-if="notice" kind="success" :message="notice" @dismiss="notice = null" />
+
+      <DashboardView
+        v-if="activeTab === 'dashboard'"
+        v-model:selected-location-id="selectedLocationId"
+        :locations="locations"
+        :plants="plants"
+        :filtered-plants="filteredPlants"
+        :plant-count-by-location="plantCountByLocation"
+        :assignments-by-plant="assignmentsByPlant"
+        :latest-readings="latestReadings"
+        @add-location="isLocationModalOpen = true; resetLocationForm()"
+        @edit-location="(location) => { editLocation(location); isLocationModalOpen = true }"
+        @delete-location="removeLocation"
+        @add-plant="isPlantModalOpen = true; resetPlantForm()"
+        @edit-plant="(plant) => { editPlant(plant); isPlantModalOpen = true }"
+        @delete-plant="removePlant"
+        @remove-assignment="removeAssignment"
+        @quick-onboard="startQuickOnboarding"
+      />
+
+      <HardwareView
+        v-else-if="activeTab === 'hardware'"
+        :devices="devices"
+        :metrics-by-device-id="metricsByDeviceId"
+        :metric-assignments="metricAssignments"
+        :latest-readings="latestReadings"
+        @add-device="isDeviceModalOpen = true; resetDeviceForm()"
+        @add-metric="(deviceId) => { isMetricModalOpen = true; resetMetricForm(deviceId) }"
+        @edit-device="(device) => { editDevice(device); isDeviceModalOpen = true }"
+        @delete-device="removeDevice"
+        @request-setup-token="rotateDeviceToken"
+        @edit-metric="(metric) => { editMetric(metric); isMetricModalOpen = true }"
+        @delete-metric="removeMetric"
+      />
+    </div>
+
+    <LocationFormModal
+      v-if="isLocationModalOpen"
+      :form="locationForm"
+      :saving="saving"
+      @close="isLocationModalOpen = false"
+      @save="handleSaveLocation"
+    />
+
+    <PlantFormModal
+      v-if="isPlantModalOpen"
+      :form="plantForm"
+      :locations="locations"
+      :saving="saving"
+      @close="isPlantModalOpen = false"
+      @save="handleSavePlant"
+    />
+
+    <DeviceFormModal
+      v-if="isDeviceModalOpen"
+      :form="deviceForm"
+      :saving="saving"
+      @close="isDeviceModalOpen = false"
+      @save="handleSaveDevice"
+      @name-input="handleDeviceNameInput"
+    />
+
+    <MetricFormModal
+      v-if="isMetricModalOpen"
+      :form="metricForm"
+      :devices="devices"
+      :plants="plants"
+      :saving="saving"
+      @close="isMetricModalOpen = false"
+      @save="handleSaveMetric"
+      @name-input="handleMetricNameInput"
+    />
+
+    <QuickOnboardingModal
+      v-if="quickOnboarding.visible"
+      :state="quickOnboarding"
+      :devices="devices"
+      :unassigned-metrics-by-device="unassignedMetricsByDevice"
+      @close="quickOnboarding.visible = false"
+      @submit="submitQuickOnboarding"
+    />
+
+    <OnboardingQrModal
+      v-if="onboarding.visible"
+      v-model:show-advanced="showQrAdvanced"
+      :state="onboarding"
+      :qr-code="onboardingQr"
+      :metrics-by-device-id="metricsByDeviceId"
+      @close="closeOnboarding"
+    />
+  </main>
+</template>
