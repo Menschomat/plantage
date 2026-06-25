@@ -48,7 +48,14 @@ function onboardingPayload() {
 }
 
 async function updateOnboardingQr() {
-  if (!onboarding.visible || !onboarding.deviceToken || !onboarding.wifiSsid.trim()) {
+  if (
+    !onboarding.visible ||
+    !onboarding.deviceToken ||
+    !onboarding.wifiSsid.trim() ||
+    !onboarding.wifiPassword.trim() ||
+    !onboarding.mqttHost.trim() ||
+    !onboarding.mqttPort.trim()
+  ) {
     onboardingQr.value = null
     return
   }
@@ -77,7 +84,6 @@ export function closeOnboarding() {
 
 function selectFirstUnassignedMetric(deviceId: string | null) {
   const unassigned = deviceId ? (unassignedMetricsByDevice.value[deviceId] ?? []) : []
-  quickOnboarding.useExistingMetric = unassigned.length > 0
   quickOnboarding.selectedMetricId = unassigned[0]?.id ?? null
 }
 
@@ -86,86 +92,46 @@ export function startQuickOnboarding(plant: Plant) {
   quickOnboarding.visible = true
   quickOnboarding.plantId = plant.id
   quickOnboarding.plantName = plant.name
-  quickOnboarding.useExistingDevice = devices.value.length > 0
-  quickOnboarding.selectedDeviceId = devices.value[0]?.id ?? null
-  quickOnboarding.newDeviceName = `${plant.name} ESP32`
-  quickOnboarding.metricType = 'soil_moisture'
-  quickOnboarding.metricCustomType = ''
-  quickOnboarding.metricUnit = 'percent'
-  quickOnboarding.metricKey = getNextMetricKey(quickOnboarding.selectedDeviceId, 'soil_moisture')
-  quickOnboarding.metricName = `${plant.name} Soil Moisture`
 
-  selectFirstUnassignedMetric(quickOnboarding.selectedDeviceId)
-}
-
-async function resolveQuickDevice() {
-  if (quickOnboarding.useExistingDevice && quickOnboarding.selectedDeviceId) {
-    const found = devices.value.find((device) => device.id === quickOnboarding.selectedDeviceId)
-    if (!found) throw new Error('Selected device not found.')
-
-    const rotated = await api.rotateSensorDeviceToken(found.id)
-    return { device: rotated, deviceToken: rotated.deviceToken }
-  }
-
-  const deviceName = quickOnboarding.newDeviceName.trim()
-  if (!deviceName) throw new Error('Device name is required.')
-
-  const created = await api.createSensorDevice({
-    deviceKey: slugify(deviceName),
-    name: deviceName,
-    mqttUsername: null,
+  // Find the first device that has unassigned metrics
+  const availableDevices = devices.value.filter((device) => {
+    const list = unassignedMetricsByDevice.value[device.id] ?? []
+    return list.length > 0
   })
-  return { device: created, deviceToken: created.deviceToken }
-}
 
-async function resolveQuickMetric(deviceId: string) {
-  if (quickOnboarding.useExistingDevice && quickOnboarding.useExistingMetric && quickOnboarding.selectedMetricId) {
-    const foundMetric = metrics.value.find((metric) => metric.id === quickOnboarding.selectedMetricId)
-    if (!foundMetric) throw new Error('Selected metric not found.')
-    return { metricId: foundMetric.id, metricKey: foundMetric.metricKey }
-  }
+  quickOnboarding.selectedDeviceId = availableDevices[0]?.id ?? null
+  selectFirstUnassignedMetric(quickOnboarding.selectedDeviceId)
 
-  const metricPayload: MetricPayload = {
-    deviceId,
-    metricKey: quickOnboarding.metricKey.trim() || 'soil-1',
-    type: resolveMetricType(quickOnboarding.metricType, quickOnboarding.metricCustomType),
-    name: quickOnboarding.metricName.trim() || 'Metric',
-    unit: quickOnboarding.metricUnit.trim() || 'percent',
+  if (quickOnboarding.selectedMetricId) {
+    const foundMetric = metrics.value.find((m) => m.id === quickOnboarding.selectedMetricId)
+    const typeLabel = foundMetric ? getMetricFormLabel(foundMetric.type) : 'Soil Moisture'
+    quickOnboarding.metricName = `${plant.name} ${typeLabel}`
+  } else {
+    quickOnboarding.metricName = plant.name
   }
-  const metric = await api.createMetric(metricPayload)
-  return { metricId: metric.id, metricKey: metric.metricKey }
 }
 
 export function createOnboardingActions(loadData: () => Promise<void>) {
   watch(
-    () => [quickOnboarding.useExistingDevice, quickOnboarding.selectedDeviceId, quickOnboarding.metricType, quickOnboarding.metricCustomType],
-    () => {
-      const deviceId = quickOnboarding.useExistingDevice ? quickOnboarding.selectedDeviceId : null
-      const type = resolveMetricType(quickOnboarding.metricType, quickOnboarding.metricCustomType)
-      quickOnboarding.metricKey = getNextMetricKey(deviceId, type)
-    },
+    () => quickOnboarding.selectedDeviceId,
+    (deviceId) => {
+      selectFirstUnassignedMetric(deviceId)
+    }
   )
 
   watch(
-    () => [quickOnboarding.selectedDeviceId, quickOnboarding.useExistingDevice],
-    () => {
-      if (quickOnboarding.useExistingDevice && quickOnboarding.selectedDeviceId) {
-        selectFirstUnassignedMetric(quickOnboarding.selectedDeviceId)
+    () => quickOnboarding.selectedMetricId,
+    (metricId) => {
+      if (!metricId) {
+        quickOnboarding.metricName = ''
         return
       }
-      quickOnboarding.useExistingMetric = false
-      quickOnboarding.selectedMetricId = null
-    },
-  )
-
-  watch(
-    () => [quickOnboarding.plantName, quickOnboarding.metricType, quickOnboarding.metricCustomType],
-    () => {
-      const metricType = resolveMetricType(quickOnboarding.metricType, quickOnboarding.metricCustomType)
-      const typeLabel = getMetricFormLabel(metricType)
-      quickOnboarding.metricName = `${quickOnboarding.plantName} ${typeLabel}`
-      quickOnboarding.metricUnit = getDefaultMetricUnit(metricType)
-    },
+      const foundMetric = metrics.value.find((m) => m.id === metricId)
+      if (foundMetric) {
+        const typeLabel = getMetricFormLabel(foundMetric.type)
+        quickOnboarding.metricName = `${quickOnboarding.plantName} ${typeLabel}`
+      }
+    }
   )
 
   watch(
@@ -186,22 +152,28 @@ export function createOnboardingActions(loadData: () => Promise<void>) {
   )
 
   async function submitQuickOnboarding() {
-    if (!quickOnboarding.plantId) return
+    if (!quickOnboarding.plantId || !quickOnboarding.selectedMetricId) return
     quickOnboarding.loading = true
     clearMessages()
     try {
-      const { device, deviceToken } = await resolveQuickDevice()
-      const { metricId, metricKey } = await resolveQuickMetric(device.id)
+      const metricId = quickOnboarding.selectedMetricId
+      const foundMetric = metrics.value.find((m) => m.id === metricId)
+      if (!foundMetric) throw new Error('Selected metric not found.')
 
+      const payload: MetricPayload = {
+        deviceId: foundMetric.deviceId,
+        metricKey: foundMetric.metricKey,
+        type: foundMetric.type,
+        name: quickOnboarding.metricName.trim() || foundMetric.name,
+        unit: foundMetric.unit,
+      }
+
+      await api.updateMetric(metricId, payload)
       await api.assignMetricToPlant(quickOnboarding.plantId, metricId)
       await loadData()
 
       quickOnboarding.visible = false
-      if (deviceToken) {
-        showOnboarding(device, deviceToken)
-        updateOnboardingQr()
-      }
-      notice.value = 'Sensor successfully set up and assigned to plant!'
+      notice.value = 'Sensor successfully assigned to plant!'
     } catch (err) {
       error.value = err instanceof Error ? err.message : 'Failed to connect metric.'
     } finally {

@@ -69,14 +69,13 @@ describe('form modals', () => {
 
     await user.clear(screen.getByPlaceholderText(/living room esp32/i))
     await user.type(screen.getByPlaceholderText(/living room esp32/i), 'Updated ESP32')
-    expect(screen.getByPlaceholderText(/broker auth is disabled/i)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^save$/i }))
 
     expect(form.name).toBe('Updated ESP32')
     expect(emitted().save).toHaveLength(1)
   })
 
-  it('renders metric custom type and plant linking controls', async () => {
+  it('renders metric details and allows editing friendly name and plant link', async () => {
     const user = userEvent.setup()
     const form = {
       id: null,
@@ -97,15 +96,19 @@ describe('form modals', () => {
       },
     })
 
-    const selects = screen.getAllByRole('combobox')
-    await user.selectOptions(selects[0], 'custom')
-    await user.type(screen.getByPlaceholderText(/ph_level/i), 'ph_level')
-    await user.selectOptions(selects[1], 'plant-1')
-    await user.type(screen.getByPlaceholderText(/moisture pin/i), 'pH Level')
-
     expect(screen.getByDisplayValue('Greenhouse ESP32')).toBeInTheDocument()
-    expect(form).toMatchObject({ type: 'custom', customType: 'ph_level', plantId: 'plant-1' })
-    expect(emitted().nameInput.length).toBeGreaterThan(0)
+    expect(screen.getByText('soil-1')).toBeInTheDocument()
+    expect(screen.getByText('soil moisture')).toBeInTheDocument()
+    expect(screen.getByText('percent')).toBeInTheDocument()
+
+    const nameInput = screen.getByPlaceholderText(/moisture pin/i)
+    await user.type(nameInput, 'Custom Name')
+    expect(form.name).toBe('Custom Name')
+    expect(emitted().nameInput).toBeDefined()
+
+    const select = screen.getByRole('combobox')
+    await user.selectOptions(select, 'plant-1')
+    expect(form.plantId).toBe('plant-1')
   })
 
   it('submits and cancels the metric form', async () => {

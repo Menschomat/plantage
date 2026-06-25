@@ -38,14 +38,14 @@ describe('onboarding store', () => {
     onboardingQr.value = null
   })
 
-  it('starts quick onboarding with a new device when no devices exist', () => {
+  it('starts quick onboarding when no devices exist', () => {
     startQuickOnboarding(plant())
 
     expect(quickOnboarding.visible).toBe(true)
     expect(quickOnboarding.plantId).toBe('plant-1')
-    expect(quickOnboarding.useExistingDevice).toBe(false)
-    expect(quickOnboarding.newDeviceName).toBe('Monstera ESP32')
-    expect(quickOnboarding.metricName).toBe('Monstera Soil Moisture')
+    expect(quickOnboarding.selectedDeviceId).toBe(null)
+    expect(quickOnboarding.selectedMetricId).toBe(null)
+    expect(quickOnboarding.metricName).toBe('Monstera')
   })
 
   it('selects an existing device and first free metric when available', async () => {
@@ -56,17 +56,15 @@ describe('onboarding store', () => {
     startQuickOnboarding(plant())
     await nextTick()
 
-    expect(quickOnboarding.useExistingDevice).toBe(true)
     expect(quickOnboarding.selectedDeviceId).toBe('device-1')
-    expect(quickOnboarding.useExistingMetric).toBe(true)
     expect(quickOnboarding.selectedMetricId).toBe('metric-1')
+    expect(quickOnboarding.metricName).toBe('Monstera Soil Moisture')
   })
 
   it('generates onboarding QR data and persists entered connection fields', async () => {
-    metrics.value = [metric({ metricKey: 'soil-2' })]
-
     showOnboarding(device({ mqttUsername: null }), 'secret-token')
     onboarding.mqttHost = 'localhost'
+    onboarding.mqttPort = '1883'
     onboarding.wifiSsid = 'Garden WiFi'
     onboarding.wifiPassword = 'wifi-secret'
     await nextTick()
@@ -80,17 +78,20 @@ describe('onboarding store', () => {
     expect(localStorage.getItem('plantage_mqtt_username')).toBeNull()
   })
 
-  it('does not generate onboarding QR until Wi-Fi SSID is provided', async () => {
+  it('does not generate onboarding QR until Wi-Fi SSID, password, MQTT host and port are provided', async () => {
     showOnboarding(device({ mqttUsername: null }), 'secret-token')
     await nextTick()
 
     expect(onboardingQr.value).toBeNull()
 
     onboarding.wifiSsid = 'Open Network'
+    onboarding.wifiPassword = 'secret-password'
+    onboarding.mqttHost = 'localhost'
+    onboarding.mqttPort = '1883'
     await nextTick()
 
     expect(onboardingQr.value).toContain(encodeURIComponent('"n":"Open Network"'))
-    expect(onboardingQr.value).toContain(encodeURIComponent('"pw":""'))
+    expect(onboardingQr.value).toContain(encodeURIComponent('"pw":"secret-password"'))
   })
 
   it('closes onboarding and clears QR state', () => {
@@ -103,14 +104,11 @@ describe('onboarding store', () => {
     expect(onboardingQr.value).toBeNull()
   })
 
-  it('submits quick onboarding by creating device, metric, and assignment', async () => {
+  it('submits quick onboarding by updating metric and creating assignment', async () => {
     const loadData = vi.fn()
     const fetchMock = vi.fn((input: RequestInfo | URL) => {
       const url = String(input)
-      if (url === '/api/v1/sensor-devices') {
-        return Promise.resolve(json(device({ deviceToken: 'created-token' })))
-      }
-      if (url === '/api/v1/metrics') {
+      if (url === '/api/v1/metrics/metric-1') {
         return Promise.resolve(json(metric()))
       }
       if (url === '/api/v1/plants/plant-1/metrics') {
@@ -121,16 +119,18 @@ describe('onboarding store', () => {
     vi.stubGlobal('fetch', fetchMock)
     const { submitQuickOnboarding } = createOnboardingActions(loadData)
 
+    devices.value = [device()]
+    metrics.value = [metric()]
+
     startQuickOnboarding(plant())
     await submitQuickOnboarding()
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/sensor-devices', expect.objectContaining({ method: 'POST' }))
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ mqttUsername: null })
-    expect(fetchMock).toHaveBeenCalledWith('/api/v1/metrics', expect.objectContaining({ method: 'POST' }))
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/metrics/metric-1', expect.objectContaining({ method: 'PUT' }))
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ name: 'Monstera Soil Moisture' })
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/plants/plant-1/metrics', expect.objectContaining({ method: 'POST' }))
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toMatchObject({ metricId: 'metric-1' })
     expect(loadData).toHaveBeenCalled()
     expect(quickOnboarding.visible).toBe(false)
-    expect(onboarding.visible).toBe(true)
   })
 })
 
