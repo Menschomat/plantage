@@ -213,4 +213,43 @@ public class MetricResourceTest extends ResourceTestSupport {
                 .extract()
                 .path("id");
     }
+
+    @Test
+    void autodiscoversAndCreatesMetricOnIngestion() {
+        CreatedDevice device = createDevice("esp32-auto", "Auto ESP32");
+
+        ingestor.ingest(new MetricReadingPayload(
+                "esp32-auto",
+                "soil-2",
+                "soil_moisture",
+                1500,
+                75.0,
+                "percent",
+                OffsetDateTime.parse("2026-06-24T12:00:00Z"),
+                device.token()
+        ));
+
+        // Verify the metric was auto-created and has the ingested reading
+        String metricId = given()
+                .when()
+                .queryParam("deviceId", device.id())
+                .get("/api/v1/metrics")
+                .then()
+                .statusCode(200)
+                .body("", hasSize(1))
+                .body("[0].metricKey", equalTo("soil-2"))
+                .body("[0].name", equalTo("soil-2"))
+                .body("[0].type", equalTo("soil_moisture"))
+                .body("[0].unit", equalTo("percent"))
+                .extract()
+                .path("[0].id");
+
+        given()
+                .when()
+                .get("/api/v1/metrics/{id}/readings/latest", metricId)
+                .then()
+                .statusCode(200)
+                .body("rawValue", equalTo(1500))
+                .body("numericValue", equalTo(75.0F));
+    }
 }

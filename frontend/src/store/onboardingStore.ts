@@ -40,7 +40,6 @@ function onboardingPayload() {
     u: onboarding.mqttUsername.trim(),
     w: onboarding.mqttPassword,
     d: onboarding.deviceKey.trim(),
-    s: onboarding.metricKey.trim(),
     t: onboarding.deviceToken,
     n: onboarding.wifiSsid.trim(),
     pw: onboarding.wifiPassword,
@@ -62,13 +61,11 @@ async function updateOnboardingQr() {
 }
 
 export function showOnboarding(device: SensorDevice, deviceToken: string) {
-  const firstMetric = metricsByDeviceId.value[device.id]?.[0]
   onboarding.visible = true
   onboarding.deviceId = device.id
   onboarding.deviceKey = device.deviceKey
   onboarding.deviceName = device.name
   onboarding.deviceToken = deviceToken
-  onboarding.metricKey = firstMetric?.metricKey ?? metricForm.metricKey ?? 'soil-1'
   onboarding.mqttUsername = device.mqttUsername ?? ''
   updateOnboardingQr()
 }
@@ -179,7 +176,6 @@ export function createOnboardingActions(loadData: () => Promise<void>) {
       onboarding.mqttUsername,
       onboarding.mqttPassword,
       onboarding.deviceKey,
-      onboarding.metricKey,
       onboarding.deviceToken,
       onboarding.wifiSsid,
       onboarding.wifiPassword,
@@ -203,7 +199,6 @@ export function createOnboardingActions(loadData: () => Promise<void>) {
       quickOnboarding.visible = false
       if (deviceToken) {
         showOnboarding(device, deviceToken)
-        onboarding.metricKey = metricKey
         updateOnboardingQr()
       }
       notice.value = 'Sensor successfully set up and assigned to plant!'

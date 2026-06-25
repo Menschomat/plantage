@@ -10,7 +10,6 @@ type OnboardingState = {
   deviceKey: string
   deviceName: string
   deviceToken: string
-  metricKey: string
   mqttHost: string
   mqttPort: string
   mqttUsername: string
@@ -22,7 +21,6 @@ type OnboardingState = {
 const props = defineProps<{
   state: OnboardingState
   qrCode: string | null
-  metricsByDeviceId: Record<string, Metric[]>
 }>()
 
 defineEmits<{
@@ -76,19 +74,19 @@ async function copyValue(label: string, value: string) {
         <div class="rounded-xl border border-stone-200 bg-stone-50 p-3 space-y-3">
           <h4 class="text-xs font-bold text-[#2d6a4f] uppercase tracking-wider">Connection & Identity</h4>
 
-          <!-- Device Token -->
-          <div class="space-y-1">
-            <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500">Device Token</label>
-            <div class="flex gap-1.5">
-              <input :value="state.deviceToken" readonly class="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-xxs font-mono text-stone-700">
-              <button class="inline-flex size-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-500 hover:text-[#2d6a4f]" type="button" aria-label="Copy device token" @click="copyValue('token', state.deviceToken)">
-                <Check v-if="copiedValue === 'token'" class="size-3.5 text-[#2d6a4f]" />
-                <Copy v-else class="size-3.5" />
-              </button>
-            </div>
-          </div>
-
           <div class="grid grid-cols-2 gap-2">
+            <!-- Device Token -->
+            <div class="space-y-1">
+              <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500">Device Token</label>
+              <div class="flex gap-1.5">
+                <input :value="state.deviceToken" readonly class="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-xxs font-mono text-stone-700">
+                <button class="inline-flex size-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-500 hover:text-[#2d6a4f]" type="button" aria-label="Copy device token" @click="copyValue('token', state.deviceToken)">
+                  <Check v-if="copiedValue === 'token'" class="size-3.5 text-[#2d6a4f]" />
+                  <Copy v-else class="size-3.5" />
+                </button>
+              </div>
+            </div>
+
             <!-- Device Key -->
             <div class="space-y-1">
               <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500">Device Key</label>
@@ -96,23 +94,6 @@ async function copyValue(label: string, value: string) {
                 <input :value="state.deviceKey" readonly class="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-xxs font-mono text-stone-700">
                 <button class="inline-flex size-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-500 hover:text-[#2d6a4f]" type="button" aria-label="Copy device key" @click="copyValue('deviceKey', state.deviceKey)">
                   <Check v-if="copiedValue === 'deviceKey'" class="size-3.5 text-[#2d6a4f]" />
-                  <Copy v-else class="size-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <!-- Metric Key (Unified Select and Copy) -->
-            <div class="space-y-1">
-              <label class="block text-xxs font-bold uppercase tracking-wider text-stone-500">Metric Key</label>
-              <div class="flex gap-1.5">
-                <select v-model="state.metricKey" class="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-2 py-1 text-xxs font-sans text-stone-700 focus:border-[#2d6a4f] focus:ring-1 focus:ring-[#2d6a4f]">
-                  <option v-for="metric in metricsByDeviceId[state.deviceId ?? ''] ?? []" :key="metric.id" :value="metric.metricKey">
-                    {{ metric.metricKey }}
-                  </option>
-                  <option value="soil-1">soil-1</option>
-                </select>
-                <button class="inline-flex size-8 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-500 hover:text-[#2d6a4f]" type="button" aria-label="Copy metric key" @click="copyValue('metricKey', state.metricKey)">
-                  <Check v-if="copiedValue === 'metricKey'" class="size-3.5 text-[#2d6a4f]" />
                   <Copy v-else class="size-3.5" />
                 </button>
               </div>

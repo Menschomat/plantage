@@ -22,6 +22,7 @@ except ImportError:
     SENSOR_UNIT = "percent"
     SENSOR_PIN = 4
 
+SENSOR_KEY = "soil-1"
 
 DEVICE_CONFIG_FILE = "device_config.json"
 
@@ -92,14 +93,14 @@ def measured_at():
 
 
 def publish_reading(config, raw, percent):
-    required = ("mqttHost", "deviceKey", "sensorKey", "deviceToken")
+    required = ("mqttHost", "deviceKey", "deviceToken")
     if any(not config.get(key) for key in required):
         print("mqtt: skipped, device_config.json is incomplete")
         return
 
     payload = {
         "deviceKey": config["deviceKey"],
-        "sensorKey": config["sensorKey"],
+        "sensorKey": SENSOR_KEY,
         "type": SENSOR_TYPE,
         "raw": raw,
         "value": percent,
@@ -109,7 +110,7 @@ def publish_reading(config, raw, percent):
     }
     topic = "plantage/devices/{}/sensors/{}/readings".format(
         config["deviceKey"],
-        config["sensorKey"],
+        SENSOR_KEY,
     )
 
     publish(

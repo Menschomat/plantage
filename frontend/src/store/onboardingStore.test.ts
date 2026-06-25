@@ -29,7 +29,6 @@ describe('onboarding store', () => {
     onboarding.deviceToken = ''
     onboarding.deviceKey = ''
     onboarding.deviceName = ''
-    onboarding.metricKey = 'soil-1'
     onboarding.mqttHost = ''
     onboarding.mqttPort = '1883'
     onboarding.mqttUsername = ''

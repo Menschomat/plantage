@@ -45,7 +45,6 @@ def save_device_config(fields):
         "mqttUsername": fields.get("mqttUsername", "").strip(),
         "mqttPassword": fields.get("mqttPassword", ""),
         "deviceKey": fields.get("deviceKey", "").strip(),
-        "sensorKey": fields.get("sensorKey", "").strip(),
         "deviceToken": fields.get("deviceToken", ""),
     }
 

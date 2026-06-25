@@ -33,8 +33,13 @@ public class MetricReadingIngestor {
 
         Metric metric = Metric.find("device = ?1 and metricKey = ?2", device, payload.sensorKey()).firstResult();
         if (metric == null) {
-            throw new NotFoundException("Metric %s was not found on device %s."
-                    .formatted(payload.sensorKey(), payload.deviceKey()));
+            metric = new Metric();
+            metric.device = device;
+            metric.metricKey = payload.sensorKey();
+            metric.type = payload.type();
+            metric.name = payload.sensorKey();
+            metric.unit = payload.unit();
+            metric.persist();
         }
 
         if (!metric.type.equals(payload.type())) {

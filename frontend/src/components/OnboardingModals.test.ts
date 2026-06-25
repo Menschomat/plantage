@@ -90,7 +90,6 @@ describe('onboarding modals', () => {
       props: {
         state,
         qrCode: 'data:image/png;base64,abc',
-        metricsByDeviceId: { 'device-1': [metric()] },
       },
     })
 
@@ -98,7 +97,6 @@ describe('onboarding modals', () => {
     expect(screen.getAllByText(/enter the wi-fi network name/i).length).toBeGreaterThan(0)
     expect(screen.getByDisplayValue('token')).toBeInTheDocument()
     expect(screen.getByDisplayValue('greenhouse-esp32')).toBeInTheDocument()
-    expect(screen.getByDisplayValue('soil-1')).toBeInTheDocument()
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     await user.click(screen.getByRole('button', { name: /copy device token/i }))
@@ -111,7 +109,6 @@ describe('onboarding modals', () => {
     expect(screen.getByDisplayValue('localhost')).toBeInTheDocument()
     expect(screen.getByLabelText(/mqtt username/i)).toHaveValue('')
 
-    await user.selectOptions(screen.getByRole('combobox'), 'soil-1')
     await user.click(screen.getByRole('button', { name: /done/i }))
     expect(emitted().close).toHaveLength(1)
   })

@@ -159,7 +159,6 @@ const {
       v-if="onboarding.visible"
       :state="onboarding"
       :qr-code="onboardingQr"
-      :metrics-by-device-id="metricsByDeviceId"
       @close="closeOnboarding"
     />
   </main>

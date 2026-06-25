@@ -59,8 +59,6 @@
     <input id="mqttPassword" name="mqttPassword" type="password">
     <label for="deviceKey">Device key</label>
     <input id="deviceKey" name="deviceKey" required>
-    <label for="sensorKey">Sensor key</label>
-    <input id="sensorKey" name="sensorKey" value="soil-1" required>
     <label for="deviceToken">Device token</label>
     <input id="deviceToken" name="deviceToken" type="password" required>
     <button type="submit">Save and reboot</button>
@@ -90,7 +88,6 @@
         setValue("mqttUsername", config.mqttUsername || config.u);
         setValue("mqttPassword", config.mqttPassword || config.w);
         setValue("deviceKey", config.deviceKey || config.d);
-        setValue("sensorKey", config.sensorKey || config.s);
         setValue("deviceToken", config.deviceToken || config.t);
       }
 
