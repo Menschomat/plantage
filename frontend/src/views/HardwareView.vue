@@ -75,9 +75,9 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
             class="rounded-2xl border border-card-border bg-card-bg p-5 shadow-sm space-y-4"
           >
             <div class="flex items-start justify-between gap-3">
-              <div>
-                <h3 class="font-bold text-text-primary text-base">{{ device.name }}</h3>
-                <p class="font-mono text-xs text-text-muted bg-panel-bg px-1.5 py-0.5 rounded inline-block mt-1">Key: {{ device.deviceKey }}</p>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-bold text-text-primary text-base truncate">{{ device.name }}</h3>
+                <p class="font-mono text-xs text-text-muted bg-panel-bg px-1.5 py-0.5 rounded inline-block mt-1 break-all max-w-full">Key: {{ device.deviceKey }}</p>
                 <p class="mt-1.5 text-xs text-text-muted">
                   Last seen: <span class="font-bold text-text-secondary">{{ formatLastSeen(device.lastSeenAt) }}</span>
                   <span v-if="!device.lastSeenAt" class="block text-xxs font-semibold text-amber-700">Waiting for first reading</span>
@@ -105,16 +105,16 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
               <div
                 v-for="metric in metricsByDeviceId[device.id] ?? []"
                 :key="metric.id"
-                class="flex items-center justify-between rounded-xl bg-panel-bg border border-panel-border px-3 py-2 text-xs"
+                class="flex items-center justify-between rounded-xl bg-panel-bg border border-panel-border px-3 py-2 text-xs gap-2"
               >
-                <div>
+                <div class="min-w-0 flex-1">
                   <div class="font-bold text-text-primary flex items-center flex-wrap gap-1">
                     <span>{{ metric.name }}</span>
                     <span v-if="metricAssignments[metric.id]" class="text-xxs text-brand bg-badge-bg border border-card-border px-1.5 py-0.5 rounded font-semibold scale-90 origin-left">
                       Linked: {{ metricAssignments[metric.id].plantName }}
                     </span>
                   </div>
-                  <div class="text-text-muted font-mono text-xxs mt-0.5">Key: {{ metric.metricKey }} · Type: {{ getMetricLabel(metric.type) }}</div>
+                  <div class="text-text-muted font-mono text-xxs mt-0.5 break-all">Key: {{ metric.metricKey }} · Type: {{ getMetricLabel(metric.type) }}</div>
                 </div>
 
                 <div class="flex items-center gap-1">
@@ -162,14 +162,15 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
               <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand font-bold text-xxs mt-0.5">2</span>
               <div>
                 <strong class="text-text-primary font-semibold">Connect & Flash</strong>
-                <p class="text-text-muted text-xxs mt-0.5">Flash ESP32 with MicroPython firmware or test locally with <code class="bg-panel-bg px-1 py-0.5 rounded font-mono">make mock-device</code>.</p>
+                <p class="text-text-muted text-xxs mt-0.5">Flash ESP32 with MicroPython firmware or test locally with <code class="bg-panel-bg px-1 py-0.5 rounded font-mono break-all">make mock-device</code>.</p>
               </div>
             </li>
             <li class="flex items-start gap-2">
               <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand font-bold text-xxs mt-0.5">3</span>
-              <div>
+              <div class="min-w-0 flex-1">
                 <strong class="text-text-primary font-semibold">Live Streaming</strong>
-                <p class="text-text-muted text-xxs mt-0.5">Readings auto-route via TLS topic <code class="bg-panel-bg px-1 py-0.5 rounded font-mono">plantage/devices/+/sensors/+/readings</code>.</p>
+                <p class="text-text-muted text-xxs mt-0.5 leading-normal">Readings auto-route via TLS topic:</p>
+                <code class="bg-panel-bg px-1.5 py-1 rounded font-mono text-xxs break-all block mt-1 border border-panel-border text-text-primary max-w-full">plantage/devices/+/sensors/+/readings</code>
               </div>
             </li>
           </ol>
