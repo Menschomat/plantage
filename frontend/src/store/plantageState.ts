@@ -76,7 +76,7 @@ export const onboarding = reactive({
   deviceName: '',
   deviceToken: '',
   mqttHost: localStorage.getItem('plantage_mqtt_host') || '',
-  mqttPort: localStorage.getItem('plantage_mqtt_port') || '1883',
+  mqttPort: localStorage.getItem('plantage_mqtt_port') || '',
   mqttUsername: localStorage.getItem('plantage_mqtt_username') || '',
   mqttPassword: localStorage.getItem('plantage_mqtt_password') || '',
   wifiSsid: localStorage.getItem('plantage_wifi_ssid') || '',

@@ -88,6 +88,13 @@ export interface MetricPayload {
   unit: string
 }
 
+export interface MqttConfig {
+  mqttHost: string
+  mqttPort: string
+  mqttUsername: string
+  mqttPassword: string
+}
+
 interface ApiError {
   status: number
   error: string
@@ -204,4 +211,5 @@ export const api = {
     }),
   getLatestMetricReading: (metricId: string) =>
     request<MetricReading>(`/api/v1/metrics/${metricId}/readings/latest`),
+  getMqttConfig: () => request<MqttConfig>('/api/v1/config/mqtt'),
 }
