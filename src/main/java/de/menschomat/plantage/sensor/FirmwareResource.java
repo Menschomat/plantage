@@ -10,6 +10,7 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.HashMap;
@@ -33,21 +34,43 @@ public class FirmwareResource {
     @Operation(summary = "Get latest ESP32 MicroPython firmware bundle")
     public FirmwareBundle getBundle() {
         Map<String, String> files = new HashMap<>();
-        File esp32Dir = new File("esp32");
 
         for (String fileName : FIRMWARE_FILES) {
-            File targetFile = new File(esp32Dir, fileName);
-            if (!targetFile.exists()) {
-                throw new InternalServerErrorException("Firmware file %s not found.".formatted(fileName));
+            String content = readFileContent(fileName);
+            if (content == null) {
+                throw new InternalServerErrorException("Firmware file %s could not be loaded.".formatted(fileName));
             }
-            try {
-                String content = Files.readString(targetFile.toPath(), StandardCharsets.UTF_8);
-                files.put(fileName, content);
-            } catch (IOException e) {
-                throw new InternalServerErrorException("Failed to read firmware file %s.".formatted(fileName), e);
-            }
+            files.put(fileName, content);
         }
 
         return new FirmwareBundle("1.2.0-rest", files);
+    }
+
+    private String readFileContent(String fileName) {
+        // 1. Try reading from Classpath Resources (/esp32/fileName or esp32/fileName)
+        try (InputStream is = getClass().getResourceAsStream("/esp32/" + fileName)) {
+            if (is != null) {
+                return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (IOException ignored) {
+        }
+
+        try (InputStream is = getClass().getResourceAsStream("esp32/" + fileName)) {
+            if (is != null) {
+                return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (IOException ignored) {
+        }
+
+        // 2. Try reading from Working Directory on Disk (esp32/fileName)
+        File targetFile = new File("esp32", fileName);
+        if (targetFile.exists()) {
+            try {
+                return Files.readString(targetFile.toPath(), StandardCharsets.UTF_8);
+            } catch (IOException ignored) {
+            }
+        }
+
+        return null;
     }
 }
