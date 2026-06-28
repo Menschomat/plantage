@@ -18,6 +18,11 @@ export function buildFileSaveScript(filename: string, content: string): string {
   return `with open("${filename}", "w") as f:\n    f.write(${jsonContent})\n`
 }
 
+export function buildJsonSaveScript(filename: string, data: Record<string, unknown>): string {
+  const jsonString = JSON.stringify(data)
+  return `import json\nwith open("${filename}", "w") as f:\n    f.write(${JSON.stringify(jsonString)})\n`
+}
+
 export class WebSerialManager {
   private port: WebSerialPort | null = null
   private writer: WritableStreamDefaultWriter<Uint8Array> | null = null
@@ -104,6 +109,24 @@ export class WebSerialManager {
       await this.sendRaw(script)
       await new Promise((resolve) => setTimeout(resolve, 300))
     }
+
+    await this.hardReset()
+  }
+
+  async provisionDeviceOverSerial(
+    wifi: { ssid: string; password: string },
+    config: { apiUrl: string; deviceKey: string; deviceToken: string }
+  ): Promise<void> {
+    await this.sendRaw('\x03')
+    await new Promise((resolve) => setTimeout(resolve, 300))
+
+    const wifiScript = buildJsonSaveScript('wifi.json', wifi)
+    await this.sendRaw(wifiScript)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+
+    const configScript = buildJsonSaveScript('device_config.json', config)
+    await this.sendRaw(configScript)
+    await new Promise((resolve) => setTimeout(resolve, 300))
 
     await this.hardReset()
   }

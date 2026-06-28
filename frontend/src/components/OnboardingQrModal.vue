@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Check, Copy, QrCode } from '@lucide/vue'
+import { Check, Copy, QrCode, Cable, Smartphone } from '@lucide/vue'
 import ModalShell from './ModalShell.vue'
+import UsbProvisioningTab from './UsbProvisioningTab.vue'
 
 type OnboardingState = {
   visible: boolean
@@ -23,6 +24,7 @@ defineEmits<{
   close: []
 }>()
 
+const activeTab = ref<'qr' | 'usb'>('qr')
 const copiedValue = ref<string | null>(null)
 const hasRequiredFields = computed(() => {
   return props.state.wifiSsid.trim().length > 0 &&
@@ -48,13 +50,37 @@ async function copyValue(label: string, value: string) {
 <template>
   <ModalShell title="ESP32 Onboarding Setup" max-width="max-w-3xl" @close="$emit('close')">
     <template #header>
-      <div>
-        <h3 class="text-lg font-bold text-text-primary">ESP32 Onboarding Setup</h3>
-        <p class="text-xs text-text-muted mt-0.5">Pre-fill configuration for: <span class="font-mono font-bold text-brand">{{ state.deviceName }}</span></p>
+      <div class="space-y-3 w-full pr-6">
+        <div>
+          <h3 class="text-lg font-bold text-text-primary">ESP32 Onboarding Setup</h3>
+          <p class="text-xs text-text-muted mt-0.5">Pre-fill configuration for: <span class="font-mono font-bold text-brand">{{ state.deviceName }}</span></p>
+        </div>
+        <div class="flex items-center gap-2 border-b border-panel-border pb-2">
+          <button
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+            :class="activeTab === 'qr' ? 'bg-brand text-white shadow-sm' : 'text-text-muted hover:text-text-primary hover:bg-panel-bg'"
+            type="button"
+            @click="activeTab = 'qr'"
+          >
+            <Smartphone class="size-3.5" />
+            📱 Wireless QR Setup
+          </button>
+          <button
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+            :class="activeTab === 'usb' ? 'bg-brand text-white shadow-sm' : 'text-text-muted hover:text-text-primary hover:bg-panel-bg'"
+            type="button"
+            @click="activeTab = 'usb'"
+          >
+            <Cable class="size-3.5" />
+            💻 Direct USB Provisioning
+          </button>
+        </div>
       </div>
     </template>
 
-    <div class="grid gap-6 md:grid-cols-2">
+    <UsbProvisioningTab v-if="activeTab === 'usb'" :state="state" @done="$emit('close')" />
+
+    <div v-else class="grid gap-6 md:grid-cols-2">
       <div class="space-y-4">
         <div>
           <h4 class="text-xs font-bold text-brand uppercase tracking-wider mb-2">Network Credentials</h4>

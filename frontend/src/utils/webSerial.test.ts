@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   isWebSerialSupported,
   formatReplCommand,
-  buildFileSaveScript
+  buildFileSaveScript,
+  buildJsonSaveScript,
 } from './webSerial'
 
 describe('webSerial utilities', () => {
@@ -27,5 +28,12 @@ describe('webSerial utilities', () => {
     const script = buildFileSaveScript('test.py', 'print("ok")')
     expect(script).toContain('with open("test.py", "w") as f:')
     expect(script).toContain('f.write(')
+  })
+
+  it('builds valid MicroPython JSON writing scripts', () => {
+    const script = buildJsonSaveScript('wifi.json', { ssid: 'HomeWiFi', password: 'secret' })
+    expect(script).toContain('import json')
+    expect(script).toContain('with open("wifi.json", "w") as f:')
+    expect(script).toContain('HomeWiFi')
   })
 })
