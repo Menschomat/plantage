@@ -23,15 +23,22 @@ def load_credentials():
     try:
         with open(CREDENTIALS_FILE, "r") as file:
             credentials = json.load(file)
-    except (OSError, ValueError):
+    except Exception as e:
+        print("wifi: credentials read error:", e)
+        return None
+
+    if not isinstance(credentials, dict):
+        print("wifi: credentials file is not a dictionary:", type(credentials))
         return None
 
     ssid = credentials.get("ssid", "").strip()
     password = credentials.get("password", "")
 
     if not ssid:
+        print("wifi: credentials file has empty ssid")
         return None
 
+    print("wifi: loaded credentials for ssid =", ssid)
     return ssid, password
 
 

@@ -91,13 +91,23 @@ export class WebSerialManager {
     await this.sendRaw(`\x03${wipeScript}`)
   }
 
+  async executeRawRepl(code: string): Promise<void> {
+    await this.sendRaw('\x03') // Interrupt running code
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    await this.sendRaw('\x01') // Ctrl+A (Enter Raw REPL mode)
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    await this.sendRaw(code) // Send code payload
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    await this.sendRaw('\x04') // Ctrl+D (Execute Raw REPL block)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await this.sendRaw('\x02') // Ctrl+B (Exit Raw REPL mode)
+    await new Promise((resolve) => setTimeout(resolve, 150))
+  }
+
   async flashFiles(
     files: Record<string, string>,
     onProgress?: (fileName: string, current: number, total: number) => void
   ): Promise<void> {
-    await this.sendRaw('\x03') // Interrupt running code
-    await new Promise((resolve) => setTimeout(resolve, 300))
-
     const fileEntries = Object.entries(files)
     let index = 0
 
@@ -106,8 +116,7 @@ export class WebSerialManager {
       if (onProgress) onProgress(filename, index, fileEntries.length)
 
       const script = buildFileSaveScript(filename, content)
-      await this.sendRaw(script)
-      await new Promise((resolve) => setTimeout(resolve, 300))
+      await this.executeRawRepl(script)
     }
 
     await this.hardReset()
@@ -117,16 +126,11 @@ export class WebSerialManager {
     wifi: { ssid: string; password: string },
     config: { apiUrl: string; deviceKey: string; deviceToken: string }
   ): Promise<void> {
-    await this.sendRaw('\x03')
-    await new Promise((resolve) => setTimeout(resolve, 300))
-
     const wifiScript = buildJsonSaveScript('wifi.json', wifi)
-    await this.sendRaw(wifiScript)
-    await new Promise((resolve) => setTimeout(resolve, 300))
+    await this.executeRawRepl(wifiScript)
 
     const configScript = buildJsonSaveScript('device_config.json', config)
-    await this.sendRaw(configScript)
-    await new Promise((resolve) => setTimeout(resolve, 300))
+    await this.executeRawRepl(configScript)
 
     await this.hardReset()
   }
