@@ -45,6 +45,8 @@ esp32/__pycache__/
 *.pyc
 .venv/
 venv/
+.coverage
+*.coverage
 
 # Frontend
 frontend/node_modules/

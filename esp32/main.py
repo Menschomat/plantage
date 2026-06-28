@@ -126,31 +126,36 @@ def publish_reading(config, raw, percent):
     print("mqtt: published", topic)
 
 
-adc = configure_adc(SENSOR_PIN)
-reading_number = 0
-device_config = load_device_config()
+def run():
+    adc = configure_adc(SENSOR_PIN)
+    reading_number = 0
+    device_config = load_device_config()
 
-print("sensor: capacitive moisture on GPIO{}".format(SENSOR_PIN))
-print("sensor: dry_raw={} wet_raw={}".format(DRY_RAW, WET_RAW))
+    print("sensor: capacitive moisture on GPIO{}".format(SENSOR_PIN))
+    print("sensor: dry_raw={} wet_raw={}".format(DRY_RAW, WET_RAW))
 
-while True:
-    reading_number += 1
-    raw = read_average(adc, SAMPLES_PER_READING)
-    percent = moisture_percent(raw)
+    while True:
+        reading_number += 1
+        raw = read_average(adc, SAMPLES_PER_READING)
+        percent = moisture_percent(raw)
 
-    if percent is None:
-        print("#{count} raw={raw} moisture=uncalibrated".format(count=reading_number, raw=raw))
-    else:
-        print(
-            "#{count} raw={raw} moisture={percent:.1f}%".format(
-                count=reading_number,
-                raw=raw,
-                percent=percent,
+        if percent is None:
+            print("#{count} raw={raw} moisture=uncalibrated".format(count=reading_number, raw=raw))
+        else:
+            print(
+                "#{count} raw={raw} moisture={percent:.1f}%".format(
+                    count=reading_number,
+                    raw=raw,
+                    percent=percent,
+                )
             )
-        )
-        try:
-            publish_reading(device_config, raw, percent)
-        except Exception as error:
-            print("mqtt: publish failed", error)
+            try:
+                publish_reading(device_config, raw, percent)
+            except Exception as error:
+                print("mqtt: publish failed", error)
 
-    time.sleep(SAMPLE_INTERVAL_MS / 1000)
+        time.sleep(SAMPLE_INTERVAL_MS / 1000)
+
+
+if __name__ == "__main__":
+    run()

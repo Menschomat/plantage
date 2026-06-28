@@ -29,10 +29,22 @@ help:
 	@echo "  make repl                Open MicroPython REPL"
 	@echo "  make ls                  List ESP32 files"
 	@echo "  make reset               Reset the ESP32"
+	@echo "  make test                Run pytest suite for firmware logic"
+	@echo "  make test-coverage       Run pytest suite with coverage report"
 	@echo ""
 	@echo "Options:"
 	@echo "  PORT=/dev/cu.usbserial-10       Serial device"
 	@echo "  BAUD=460800                     Flash baud rate"
+
+.PHONY: test test-coverage
+test:
+	@test -f ../.venv/bin/pytest || (cd .. && python3 -m venv .venv && .venv/bin/pip install pytest pytest-cov)
+	../.venv/bin/pytest tests/
+
+test-coverage:
+	@test -f ../.venv/bin/pytest || (cd .. && python3 -m venv .venv && .venv/bin/pip install pytest pytest-cov)
+	../.venv/bin/pytest tests/ --cov=. --cov-report=term-missing
+
 
 .PHONY: install-tools
 install-tools: $(MPREMOTE) $(ESPTOOL)
