@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CirclePlus, Cpu, QrCode, Pencil, Trash2 } from '@lucide/vue'
+import { CirclePlus, Cpu, QrCode, Pencil, Trash2, Radio, BookOpen, ShieldCheck } from '@lucide/vue'
 import { ref } from 'vue'
 import type { Metric, MetricReading, SensorDevice } from '../api'
 import MetricReadingBadge from '../components/MetricReadingBadge.vue'
@@ -133,27 +133,57 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
         </div>
       </div>
 
-      <div class="rounded-2xl border border-card-border bg-card-bg p-5 shadow-sm space-y-4 self-start">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-text-muted">MQTT Broker Settings</h3>
-        <p class="text-xs text-text-secondary">The ESP32 publishes telemetry data via MQTT. Ensure your local broker is running on the following parameters:</p>
-
-        <div class="bg-panel-bg border border-panel-border rounded-xl p-3 space-y-2 text-xs font-mono text-text-secondary">
-          <div><span class="text-text-muted">Host:</span> <span class="font-semibold text-text-primary">localhost</span></div>
-          <div><span class="text-text-muted">Port:</span> <span class="font-semibold text-text-primary">1883</span></div>
-          <div>
-            <span class="text-text-muted">Topic Schema:</span>
-            <span class="font-semibold text-text-muted text-xxs block mt-0.5 truncate" title="plantage/devices/{deviceKey}/metrics/{metricKey}/readings">
-              plantage/devices/+/metrics/+/readings
-            </span>
-          </div>
+      <div class="rounded-2xl border border-card-border bg-card-bg p-5 shadow-sm space-y-5 self-start">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+            <Radio class="size-4 text-brand" />
+            Telemetry & Provisioning
+          </h3>
+          <p class="mt-1.5 text-xs text-text-secondary leading-relaxed">
+            Provision micro-controllers or run virtual devices to stream real-time environmental data to your dashboard.
+          </p>
         </div>
 
-        <div class="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-800/30 rounded-xl p-3.5 text-xs text-emerald-800 dark:text-emerald-300 space-y-1">
-          <div class="font-bold flex items-center gap-1">
-            <span>Quick Onboard Guide</span>
+        <div class="space-y-3 border-t border-panel-border pt-4">
+          <h4 class="text-xs font-bold text-text-primary flex items-center gap-1.5">
+            <BookOpen class="size-3.5 text-brand" />
+            Quick Setup Workflow
+          </h4>
+          
+          <ol class="space-y-2.5 text-xs text-text-secondary">
+            <li class="flex items-start gap-2">
+              <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand font-bold text-xxs mt-0.5">1</span>
+              <div>
+                <strong class="text-text-primary font-semibold">Register Device</strong>
+                <p class="text-text-muted text-xxs mt-0.5">Add a hardware board above to generate its token & setup QR code.</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand font-bold text-xxs mt-0.5">2</span>
+              <div>
+                <strong class="text-text-primary font-semibold">Connect & Flash</strong>
+                <p class="text-text-muted text-xxs mt-0.5">Flash ESP32 with MicroPython firmware or test locally with <code class="bg-panel-bg px-1 py-0.5 rounded font-mono">make mock-device</code>.</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand font-bold text-xxs mt-0.5">3</span>
+              <div>
+                <strong class="text-text-primary font-semibold">Live Streaming</strong>
+                <p class="text-text-muted text-xxs mt-0.5">Readings auto-route via TLS topic <code class="bg-panel-bg px-1 py-0.5 rounded font-mono">plantage/devices/+/sensors/+/readings</code>.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="rounded-xl bg-panel-bg border border-panel-border p-3.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between font-semibold text-text-primary">
+            <span>Broker Connection</span>
+            <span class="inline-flex items-center gap-1 text-xxs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+              <ShieldCheck class="size-3" /> Encrypted TLS
+            </span>
           </div>
-          <div class="leading-relaxed">
-            Connect the ESP32 to USB/Power, then scan the setup QR from a plant sensor setup or generate a fresh setup token from this device view.
+          <div class="text-xxs text-text-muted leading-relaxed font-mono">
+            Host & auth credentials dynamically managed via backend configuration.
           </div>
         </div>
       </div>
