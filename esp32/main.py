@@ -115,8 +115,6 @@ def measured_at():
 
 
 def post_reading(config, raw, percent):
-    required = ("apiUrl", "deviceKey", "deviceToken")
-    # Support backward-compatible fallback for apiHost/apiUrl
     api_url = config.get("apiUrl") or config.get("apiHost") or "http://localhost:8080"
     if not api_url.startswith("http"):
         api_url = "http://" + api_url
@@ -150,6 +148,38 @@ def post_reading(config, raw, percent):
     print("rest: posted to", url)
 
 
+def post_snapshot(config):
+    api_url = config.get("apiUrl") or config.get("apiHost") or "http://localhost:8080"
+    if not api_url.startswith("http"):
+        api_url = "http://" + api_url
+
+    if not config.get("deviceKey") or not config.get("deviceToken"):
+        return
+
+    try:
+        from camera_setup import init_camera, capture_jpeg
+        if init_camera():
+            image_bytes = capture_jpeg()
+            if image_bytes:
+                url = "{}/api/v1/sensor-devices/{}/snapshots".format(
+                    api_url.rstrip("/"),
+                    config["deviceKey"],
+                )
+                response = urequests.post(
+                    url,
+                    data=image_bytes,
+                    headers={
+                        "Content-Type": "image/jpeg",
+                        "X-Device-Token": config["deviceToken"],
+                    },
+                )
+                if hasattr(response, "close"):
+                    response.close()
+                print("camera: posted snapshot to", url)
+    except Exception as error:
+        print("camera: snapshot failed", error)
+
+
 def run():
     adc = configure_adc(SENSOR_PIN)
     reading_number = 0
@@ -177,6 +207,13 @@ def run():
                 post_reading(device_config, raw, percent)
             except Exception as error:
                 print("rest: post failed", error)
+
+        # Capture photo snapshot every 6th telemetry cycle (~30 seconds)
+        if reading_number % 6 == 1:
+            try:
+                post_snapshot(device_config)
+            except Exception as error:
+                print("camera: snapshot loop failed", error)
 
         time.sleep(SAMPLE_INTERVAL_MS / 1000)
 

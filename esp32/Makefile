@@ -14,7 +14,7 @@ MICROPYTHON_BOARD ?= ESP32_GENERIC_S3
 MICROPYTHON_BIN := /private/tmp/$(MICROPYTHON_BOARD)-$(MICROPYTHON_VERSION).bin
 MICROPYTHON_URL := https://micropython.org/resources/firmware/$(MICROPYTHON_BOARD)-$(MICROPYTHON_VERSION).bin
 
-ESP32_APP_FILES := boot.py main.py mqtt_publish.py wifi_setup.py setup.html.j2
+ESP32_APP_FILES := boot.py main.py camera_setup.py wifi_setup.py setup.html.j2
 ESP32_PRESERVED_FILES := wifi.json device_config.json config.py
 
 .PHONY: help
