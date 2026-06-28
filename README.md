@@ -107,6 +107,8 @@ Simulate an ESP32-S3-CAM board posting real-time telemetry and virtual camera ph
 make mock-device DEVICE=office-fern --enable-camera
 ```
 
+For complete CLI options, simulation patterns (`sine`, `drying`), and configuration flags, see [tools/README.md](file:///Users/fweihrauch/Documents/Code/plantage/tools/README.md).
+
 ---
 
 ## 📷 ESP32-S3-CAM Firmware
