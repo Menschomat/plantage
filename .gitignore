@@ -59,5 +59,6 @@ src/main/resources/META-INF/resources/
 
 # Plugin directory
 /.quarkus/cli/plugins/
-# TLS Certificates
-.certs/
+# Storage
+storage/snapshots/
+
