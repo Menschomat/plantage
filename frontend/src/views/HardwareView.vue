@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { CirclePlus, Cpu, QrCode, Pencil, Trash2, Radio, BookOpen, Network } from '@lucide/vue'
+import { CirclePlus, Cpu, QrCode, Pencil, Trash2, Radio, BookOpen, Network, Cable } from '@lucide/vue'
 import { ref } from 'vue'
 import type { Metric, MetricReading, SensorDevice } from '../api'
 import MetricReadingBadge from '../components/MetricReadingBadge.vue'
+import WebSerialModal from '../components/WebSerialModal.vue'
 import { getMetricLabel, formatLastSeen } from '../utils/metricHelpers'
 
 type MetricAssignmentSummary = {
@@ -28,6 +29,7 @@ defineEmits<{
 }>()
 
 const pendingSetupDevice = ref<SensorDevice | null>(null)
+const isWebSerialOpen = ref(false)
 </script>
 
 <template>
@@ -38,6 +40,14 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
         <p class="text-sm text-text-muted font-medium">Provision ESP32 boards, configure metrics, and view live telemetry.</p>
       </div>
       <div class="flex flex-wrap gap-2">
+        <button
+          class="hidden md:inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-panel-border bg-card-bg px-3.5 text-sm font-semibold text-text-primary hover:bg-panel-bg transition-colors shadow-sm cursor-pointer"
+          type="button"
+          @click="isWebSerialOpen = true"
+        >
+          <Cable class="size-4 text-brand" />
+          USB Hardware Tools
+        </button>
         <button
           class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-brand px-3.5 text-sm font-semibold text-white hover:bg-brand-hover transition-colors shadow-sm cursor-pointer"
           type="button"
@@ -217,5 +227,7 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
         </div>
       </div>
     </div>
+
+    <WebSerialModal :open="isWebSerialOpen" @close="isWebSerialOpen = false" />
   </div>
 </template>
