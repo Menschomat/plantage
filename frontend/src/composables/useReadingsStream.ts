@@ -1,6 +1,6 @@
 import { onBeforeUnmount, ref } from 'vue'
 import type { MetricReading } from '../api'
-import { latestReadings } from '../store/plantageState'
+import { devices, latestReadings, metrics } from '../store/plantageState'
 
 const SSE_URL = '/api/v1/events/readings'
 const RECONNECT_DELAY_MS = 3000
@@ -43,6 +43,14 @@ export function useReadingsStream() {
           latestReadings.value = {
             ...latestReadings.value,
             [msg.reading.metricId]: msg.reading,
+          }
+
+          const readingMetric = metrics.value.find((m) => m.id === msg.reading!.metricId)
+          if (readingMetric) {
+            const timestamp = msg.reading.receivedAt || msg.reading.measuredAt
+            devices.value = devices.value.map((device) =>
+              device.id === readingMetric.deviceId ? { ...device, lastSeenAt: timestamp } : device
+            )
           }
         }
       } catch {

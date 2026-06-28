@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { reading } from '../test/fixtures'
 import {
   formatReading,
+  formatLastSeen,
   getDefaultMetricUnit,
   getMetricFormLabel,
   getMetricKeyPrefix,
@@ -45,5 +46,11 @@ describe('metricHelpers', () => {
   it('formats readings and missing data for cards', () => {
     expect(formatReading(null)).toBe('No readings')
     expect(formatReading(reading({ numericValue: 42.44, unit: 'percent' }))).toBe('42.4 percent')
+  })
+
+  it('formats last seen timestamp strings', () => {
+    expect(formatLastSeen(null)).toBe('Never')
+    expect(formatLastSeen(undefined)).toBe('Never')
+    expect(formatLastSeen(new Date().toISOString())).toBe('Just now')
   })
 })

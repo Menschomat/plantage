@@ -3,7 +3,7 @@ import { CirclePlus, Cpu, QrCode, Pencil, Trash2 } from '@lucide/vue'
 import { ref } from 'vue'
 import type { Metric, MetricReading, SensorDevice } from '../api'
 import MetricReadingBadge from '../components/MetricReadingBadge.vue'
-import { getMetricLabel } from '../utils/metricHelpers'
+import { getMetricLabel, formatLastSeen } from '../utils/metricHelpers'
 
 type MetricAssignmentSummary = {
   plantId: string
@@ -79,7 +79,7 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
                 <h3 class="font-bold text-text-primary text-base">{{ device.name }}</h3>
                 <p class="font-mono text-xs text-text-muted bg-panel-bg px-1.5 py-0.5 rounded inline-block mt-1">Key: {{ device.deviceKey }}</p>
                 <p class="mt-1.5 text-xs text-text-muted">
-                  Last seen: <span class="font-bold text-text-secondary">{{ device.lastSeenAt || 'Never' }}</span>
+                  Last seen: <span class="font-bold text-text-secondary">{{ formatLastSeen(device.lastSeenAt) }}</span>
                   <span v-if="!device.lastSeenAt" class="block text-xxs font-semibold text-amber-700">Waiting for first reading</span>
                 </p>
               </div>

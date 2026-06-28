@@ -78,6 +78,19 @@ export function formatReading(reading: MetricReading | null | undefined) {
   return `${reading.numericValue.toFixed(1)} ${reading.unit}`
 }
 
+export function formatLastSeen(timestamp: string | null | undefined): string {
+  if (!timestamp) return 'Never'
+  const date = new Date(timestamp)
+  if (isNaN(date.getTime())) return timestamp
+  
+  const secondsAgo = Math.floor((Date.now() - date.getTime()) / 1000)
+  if (secondsAgo < 5) return 'Just now'
+  if (secondsAgo < 60) return `${secondsAgo}s ago`
+  if (secondsAgo < 3600) return `${Math.floor(secondsAgo / 60)}m ago`
+  
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+}
+
 function capitalize(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
