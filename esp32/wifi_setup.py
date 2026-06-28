@@ -229,14 +229,14 @@ def start_setup_ap():
                     save_credentials(ssid, password)
                     save_device_config(fields)
                     body = setup_page("Saved. Rebooting now.")
-                    client.send(response(body))
+                    client.send(response(body).encode("utf-8"))
                     client.close()
                     time.sleep(1)
                     machine.reset()
                 else:
-                    client.send(response(setup_page("Wi-Fi name is required."), "400 Bad Request"))
+                    client.send(response(setup_page("Wi-Fi name is required."), "400 Bad Request").encode("utf-8"))
             else:
-                client.send(response(setup_page()))
+                client.send(response(setup_page()).encode("utf-8"))
         except Exception as error:
             print("setup: request error", error)
         finally:
