@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CirclePlus, Cpu, QrCode, Pencil, Trash2, Radio, BookOpen, ShieldCheck } from '@lucide/vue'
+import { CirclePlus, Cpu, QrCode, Pencil, Trash2, Radio, BookOpen } from '@lucide/vue'
 import { ref } from 'vue'
 import type { Metric, MetricReading, SensorDevice } from '../api'
 import MetricReadingBadge from '../components/MetricReadingBadge.vue'
@@ -174,18 +174,6 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
               </div>
             </li>
           </ol>
-        </div>
-
-        <div class="rounded-xl bg-panel-bg border border-panel-border p-3.5 space-y-2 text-xs">
-          <div class="flex items-center justify-between font-semibold text-text-primary">
-            <span>Broker Connection</span>
-            <span class="inline-flex items-center gap-1 text-xxs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-              <ShieldCheck class="size-3" /> Encrypted TLS
-            </span>
-          </div>
-          <div class="text-xxs text-text-muted leading-relaxed font-mono">
-            Host & auth credentials dynamically managed via backend configuration.
-          </div>
         </div>
       </div>
     </div>
