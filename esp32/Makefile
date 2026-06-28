@@ -4,7 +4,7 @@ ESP32_COMMAND_DELAY ?= 0.5
 
 .DEFAULT_GOAL := help
 
-ESP32_VENV := /private/tmp/plantage-mpremote-venv
+ESP32_VENV := .venv
 ESP32_PYTHON := $(ESP32_VENV)/bin/python
 MPREMOTE := $(ESP32_VENV)/bin/mpremote
 ESPTOOL := $(ESP32_VENV)/bin/esptool
@@ -20,7 +20,7 @@ ESP32_PRESERVED_FILES := wifi.json device_config.json config.py
 .PHONY: help
 help:
 	@echo "ESP32 targets:"
-	@echo "  make install-tools       Install mpremote and esptool into $(ESP32_VENV)"
+	@echo "  make install-tools       Install dependencies into local .venv using uv"
 	@echo "  make flash               Erase flash and install MicroPython"
 	@echo "  make install             Clean app files, preserve wifi.json/config.py, install app"
 	@echo "  make clean-install       Remove app files plus wifi.json/config.py, install app"
@@ -37,23 +37,18 @@ help:
 	@echo "  BAUD=460800                     Flash baud rate"
 
 .PHONY: test test-coverage
-test:
-	@test -f ../.venv/bin/pytest || (cd .. && python3 -m venv .venv && .venv/bin/pip install pytest pytest-cov)
-	../.venv/bin/pytest tests/
+test: install-tools
+	uv run pytest tests/
 
-test-coverage:
-	@test -f ../.venv/bin/pytest || (cd .. && python3 -m venv .venv && .venv/bin/pip install pytest pytest-cov)
-	../.venv/bin/pytest tests/ --cov=. --cov-report=term-missing
+test-coverage: install-tools
+	uv run pytest tests/ --cov=. --cov-report=term-missing
 
 
 .PHONY: install-tools
-install-tools: $(MPREMOTE) $(ESPTOOL)
+install-tools: $(ESP32_VENV)
 
-$(ESP32_PYTHON):
-	python3 -m venv $(ESP32_VENV)
-
-$(MPREMOTE) $(ESPTOOL): $(ESP32_PYTHON)
-	$(ESP32_PYTHON) -m pip install --upgrade mpremote esptool
+$(ESP32_VENV): pyproject.toml
+	uv sync
 
 $(MICROPYTHON_BIN):
 	curl -L -o $(MICROPYTHON_BIN) $(MICROPYTHON_URL)
