@@ -62,6 +62,15 @@ export interface MetricReading {
   unit: string
 }
 
+export interface DeviceSnapshot {
+  id: string
+  deviceId: string
+  deviceKey: string
+  imageUrl: string
+  capturedAt: string
+  createdAt: string
+}
+
 export interface LocationPayload {
   name: string
   description: string | null
@@ -211,5 +220,21 @@ export const api = {
     }),
   getLatestMetricReading: (metricId: string) =>
     request<MetricReading>(`/api/v1/metrics/${metricId}/readings/latest`),
-  getMqttConfig: () => request<MqttConfig>('/api/v1/config/mqtt'),
+  getDeviceSnapshots: (deviceId: string) =>
+    request<DeviceSnapshot[]>(`/api/v1/sensor-devices/${deviceId}/snapshots`),
+  getPlantSnapshots: async (plantId: string) => {
+    // Fetch plant metric assignments to find associated device
+    const assignments = await request<PlantMetricAssignment[]>(`/api/v1/plants/${plantId}/metrics`)
+    if (assignments.length === 0) return []
+    // Fetch metrics to find deviceId
+    const allMetrics = await request<Metric[]>('/api/v1/metrics')
+    const linkedMetricIds = new Set(assignments.map((a) => a.metricId))
+    const linkedDeviceIds = new Set(allMetrics.filter((m) => linkedMetricIds.has(m.id)).map((m) => m.deviceId))
+    const results: DeviceSnapshot[] = []
+    for (const devId of linkedDeviceIds) {
+      const snaps = await request<DeviceSnapshot[]>(`/api/v1/sensor-devices/${devId}/snapshots`)
+      results.push(...snaps)
+    }
+    return results.sort((a, b) => b.capturedAt.localeCompare(a.capturedAt))
+  },
 }

@@ -168,9 +168,9 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
             <li class="flex items-start gap-2">
               <span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand font-bold text-xxs mt-0.5">3</span>
               <div class="min-w-0 flex-1">
-                <strong class="text-text-primary font-semibold">Live Streaming</strong>
-                <p class="text-text-muted text-xxs mt-0.5 leading-normal">Readings auto-route via MQTT topic:</p>
-                <code class="bg-panel-bg px-1.5 py-1 rounded font-mono text-xxs break-all block mt-1 border border-panel-border text-text-primary max-w-full">plantage/devices/+/sensors/+/readings</code>
+                <strong class="text-text-primary font-semibold">Live Telemetry & Photos</strong>
+                <p class="text-text-muted text-xxs mt-0.5 leading-normal">Telemetry auto-routes via REST HTTP endpoints:</p>
+                <code class="bg-panel-bg px-1.5 py-1 rounded font-mono text-xxs break-all block mt-1 border border-panel-border text-text-primary max-w-full">/api/v1/sensor-devices/{deviceKey}/readings</code>
               </div>
             </li>
           </ol>

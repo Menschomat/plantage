@@ -29,10 +29,7 @@ describe('onboarding store', () => {
     onboarding.deviceToken = ''
     onboarding.deviceKey = ''
     onboarding.deviceName = ''
-    onboarding.mqttHost = ''
-    onboarding.mqttPort = '1883'
-    onboarding.mqttUsername = ''
-    onboarding.mqttPassword = ''
+    onboarding.apiUrl = 'http://localhost:8080'
     onboarding.wifiSsid = ''
     onboarding.wifiPassword = ''
     onboardingQr.value = null
@@ -62,9 +59,8 @@ describe('onboarding store', () => {
   })
 
   it('generates onboarding QR data and persists entered connection fields', async () => {
-    showOnboarding(device({ mqttUsername: null }), 'secret-token')
-    onboarding.mqttHost = 'localhost'
-    onboarding.mqttPort = '1883'
+    showOnboarding(device(), 'secret-token')
+    onboarding.apiUrl = 'http://localhost:8080'
     onboarding.wifiSsid = 'Garden WiFi'
     onboarding.wifiPassword = 'wifi-secret'
     await nextTick()
@@ -72,22 +68,20 @@ describe('onboarding store', () => {
     expect(onboarding.visible).toBe(true)
     expect(onboardingQr.value).toContain('qr:http://192.168.4.1/#config=')
     expect(onboardingQr.value).toContain(encodeURIComponent('"t":"secret-token"'))
-    expect(onboardingQr.value).toContain(encodeURIComponent('"u":""'))
     expect(onboardingQr.value).toContain(encodeURIComponent('"pw":"wifi-secret"'))
     expect(localStorage.getItem('plantage_wifi_ssid')).toBe('Garden WiFi')
-    expect(localStorage.getItem('plantage_mqtt_username')).toBeNull()
   })
 
-  it('does not generate onboarding QR until Wi-Fi SSID, password, MQTT host and port are provided', async () => {
-    showOnboarding(device({ mqttUsername: null }), 'secret-token')
+  it('does not generate onboarding QR until Wi-Fi SSID, password, and API URL are provided', async () => {
+    showOnboarding(device(), 'secret-token')
+    onboarding.wifiSsid = ''
     await nextTick()
 
     expect(onboardingQr.value).toBeNull()
 
     onboarding.wifiSsid = 'Open Network'
     onboarding.wifiPassword = 'secret-password'
-    onboarding.mqttHost = 'localhost'
-    onboarding.mqttPort = '1883'
+    onboarding.apiUrl = 'http://localhost:8080'
     await nextTick()
 
     expect(onboardingQr.value).toContain(encodeURIComponent('"n":"Open Network"'))

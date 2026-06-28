@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Check, Copy, QrCode } from '@lucide/vue'
-import type { Metric } from '../api'
 import ModalShell from './ModalShell.vue'
 
 type OnboardingState = {
@@ -10,10 +9,7 @@ type OnboardingState = {
   deviceKey: string
   deviceName: string
   deviceToken: string
-  mqttHost: string
-  mqttPort: string
-  mqttUsername: string
-  mqttPassword: string
+  apiUrl: string
   wifiSsid: string
   wifiPassword: string
 }
@@ -31,8 +27,7 @@ const copiedValue = ref<string | null>(null)
 const hasRequiredFields = computed(() => {
   return props.state.wifiSsid.trim().length > 0 &&
          props.state.wifiPassword.trim().length > 0 &&
-         props.state.mqttHost.trim().length > 0 &&
-         props.state.mqttPort.trim().length > 0
+         props.state.apiUrl.trim().length > 0
 })
 
 async function copyValue(label: string, value: string) {
@@ -101,7 +96,7 @@ async function copyValue(label: string, value: string) {
               <label class="block text-xxs font-bold uppercase tracking-wider text-text-muted">Device Token</label>
               <div class="flex gap-1.5">
                 <input :value="state.deviceToken" readonly class="min-w-0 flex-1 rounded-lg border border-panel-border bg-card-bg px-2 py-1.5 text-xxs font-mono text-text-secondary">
-                <button class="inline-flex size-8 items-center justify-center rounded-lg border border-panel-border bg-card-bg text-text-muted hover:text-text-primary" type="button" aria-label="Copy device token" @click="copyValue('token', state.deviceToken)">
+                <button class="inline-flex size-8 items-center justify-center rounded-lg border border-panel-border bg-card-bg text-text-muted hover:text-text-primary cursor-pointer" type="button" aria-label="Copy device token" @click="copyValue('token', state.deviceToken)">
                   <Check v-if="copiedValue === 'token'" class="size-3.5 text-brand" />
                   <Copy v-else class="size-3.5" />
                 </button>
@@ -113,7 +108,7 @@ async function copyValue(label: string, value: string) {
               <label class="block text-xxs font-bold uppercase tracking-wider text-text-muted">Device Key</label>
               <div class="flex gap-1.5">
                 <input :value="state.deviceKey" readonly class="min-w-0 flex-1 rounded-lg border border-panel-border bg-card-bg px-2 py-1.5 text-xxs font-mono text-text-secondary">
-                <button class="inline-flex size-8 items-center justify-center rounded-lg border border-panel-border bg-card-bg text-text-muted hover:text-text-primary" type="button" aria-label="Copy device key" @click="copyValue('deviceKey', state.deviceKey)">
+                <button class="inline-flex size-8 items-center justify-center rounded-lg border border-panel-border bg-card-bg text-text-muted hover:text-text-primary cursor-pointer" type="button" aria-label="Copy device key" @click="copyValue('deviceKey', state.deviceKey)">
                   <Check v-if="copiedValue === 'deviceKey'" class="size-3.5 text-brand" />
                   <Copy v-else class="size-3.5" />
                 </button>
@@ -121,45 +116,18 @@ async function copyValue(label: string, value: string) {
             </div>
           </div>
 
-          <!-- MQTT Broker settings inside the same card, styled beautifully -->
-          <div class="border-t border-panel-border pt-3 space-y-3">
-            <span class="block text-xxs font-bold uppercase tracking-wider text-text-muted">MQTT Broker Settings</span>
-            <div class="grid grid-cols-3 gap-2">
-              <div class="col-span-2">
-                <label class="block text-xxs font-bold uppercase tracking-wider text-text-muted mb-1">
-                  Host <span class="text-red-500">*</span>
-                </label>
-                <input
-                  v-model="state.mqttHost"
-                  class="w-full rounded-xl border px-2 py-1.5 text-xs focus:ring-1 focus:outline-none text-text-primary"
-                  :class="!state.mqttHost.trim() ? 'border-validation-border focus:border-validation-focus focus:ring-validation-focus' : 'border-card-border bg-card-bg focus:border-brand focus:ring-brand'"
-                  required
-                >
-              </div>
-              <div>
-                <label class="block text-xxs font-bold uppercase tracking-wider text-text-muted mb-1">
-                  Port <span class="text-red-500">*</span>
-                </label>
-                <input
-                  v-model="state.mqttPort"
-                  type="number"
-                  class="w-full rounded-xl border px-2 py-1.5 text-xs focus:ring-1 focus:outline-none text-text-primary"
-                  :class="!state.mqttPort.trim() ? 'border-validation-border focus:border-validation-focus focus:ring-validation-focus' : 'border-card-border bg-card-bg focus:border-brand focus:ring-brand'"
-                  required
-                >
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label for="onboardingMqttUsername" class="block text-xxs font-bold uppercase tracking-wider text-text-muted mb-1">Username (Optional)</label>
-                <input id="onboardingMqttUsername" v-model="state.mqttUsername" class="w-full rounded-xl border border-card-border bg-card-bg px-2 py-1.5 text-xs focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none text-text-primary" placeholder="Username">
-              </div>
-              <div>
-                <label for="onboardingMqttPassword" class="block text-xxs font-bold uppercase tracking-wider text-text-muted mb-1">Password (Optional)</label>
-                <input id="onboardingMqttPassword" v-model="state.mqttPassword" type="password" class="w-full rounded-xl border border-card-border bg-card-bg px-2 py-1.5 text-xs focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none text-text-primary" placeholder="Password">
-              </div>
-            </div>
+          <!-- Backend REST API URL -->
+          <div class="border-t border-panel-border pt-3 space-y-2">
+            <label class="block text-xxs font-bold uppercase tracking-wider text-text-muted mb-1">
+              Backend API Base URL <span class="text-red-500">*</span>
+            </label>
+            <input
+              v-model="state.apiUrl"
+              class="w-full rounded-xl border px-2 py-1.5 text-xs focus:ring-1 focus:outline-none text-text-primary"
+              :class="!state.apiUrl.trim() ? 'border-validation-border focus:border-validation-focus focus:ring-validation-focus' : 'border-card-border bg-card-bg focus:border-brand focus:ring-brand'"
+              placeholder="e.g. http://192.168.1.50:8080"
+              required
+            >
           </div>
         </div>
       </div>
@@ -176,7 +144,7 @@ async function copyValue(label: string, value: string) {
               Pre-filled credentials are saved inside browser memory and synchronized into this QR.
             </template>
             <template v-else>
-              Enter SSID, Password, MQTT Host, and Port to generate the setup QR.
+              Enter SSID, Password, and Backend API URL to generate the setup QR.
             </template>
           </p>
         </div>

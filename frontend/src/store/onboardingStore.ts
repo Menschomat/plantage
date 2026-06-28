@@ -27,18 +27,12 @@ function persistOptionalValue(key: string, value: string) {
 }
 
 function onboardingPayload() {
-  persistOptionalValue('plantage_mqtt_host', onboarding.mqttHost)
-  persistOptionalValue('plantage_mqtt_port', onboarding.mqttPort)
-  persistOptionalValue('plantage_mqtt_username', onboarding.mqttUsername)
-  persistOptionalValue('plantage_mqtt_password', onboarding.mqttPassword)
+  persistOptionalValue('plantage_api_url', onboarding.apiUrl)
   persistOptionalValue('plantage_wifi_ssid', onboarding.wifiSsid)
   persistOptionalValue('plantage_wifi_password', onboarding.wifiPassword)
 
   const config = JSON.stringify({
-    h: onboarding.mqttHost.trim(),
-    p: Number(onboarding.mqttPort || '1883'),
-    u: onboarding.mqttUsername.trim(),
-    w: onboarding.mqttPassword,
+    h: onboarding.apiUrl.trim(),
     d: onboarding.deviceKey.trim(),
     t: onboarding.deviceToken,
     n: onboarding.wifiSsid.trim(),
@@ -53,8 +47,7 @@ async function updateOnboardingQr() {
     !onboarding.deviceToken ||
     !onboarding.wifiSsid.trim() ||
     !onboarding.wifiPassword.trim() ||
-    !onboarding.mqttHost.trim() ||
-    !onboarding.mqttPort.trim()
+    !onboarding.apiUrl.trim()
   ) {
     onboardingQr.value = null
     return
@@ -73,7 +66,6 @@ export function showOnboarding(device: SensorDevice, deviceToken: string) {
   onboarding.deviceKey = device.deviceKey
   onboarding.deviceName = device.name
   onboarding.deviceToken = deviceToken
-  onboarding.mqttUsername = device.mqttUsername ?? ''
   updateOnboardingQr()
 }
 
@@ -137,10 +129,7 @@ export function createOnboardingActions(loadData: () => Promise<void>) {
   watch(
     () => [
       onboarding.visible,
-      onboarding.mqttHost,
-      onboarding.mqttPort,
-      onboarding.mqttUsername,
-      onboarding.mqttPassword,
+      onboarding.apiUrl,
       onboarding.deviceKey,
       onboarding.deviceToken,
       onboarding.wifiSsid,

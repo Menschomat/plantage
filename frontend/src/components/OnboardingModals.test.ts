@@ -50,7 +50,7 @@ describe('onboarding modals', () => {
     expect(emitted().close).toHaveLength(1)
   })
 
-  it('shows QR setup fields and MQTT settings', async () => {
+  it('shows QR setup fields and backend API settings', async () => {
     const user = userEvent.setup()
     const state = {
       visible: true,
@@ -59,10 +59,7 @@ describe('onboarding modals', () => {
       deviceName: 'Greenhouse ESP32',
       deviceToken: 'token',
       metricKey: 'soil-1',
-      mqttHost: 'localhost',
-      mqttPort: '1883',
-      mqttUsername: '',
-      mqttPassword: '',
+      apiUrl: 'http://localhost:8080',
       wifiSsid: '',
       wifiPassword: '',
     }
@@ -74,7 +71,7 @@ describe('onboarding modals', () => {
     })
 
     expect(screen.queryByAltText('ESP32 onboarding QR')).not.toBeInTheDocument()
-    expect(screen.getAllByText(/enter ssid, password, mqtt host, and port/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/enter ssid, password, and backend api url/i).length).toBeGreaterThan(0)
     expect(screen.getByDisplayValue('token')).toBeInTheDocument()
     expect(screen.getByDisplayValue('greenhouse-esp32')).toBeInTheDocument()
     const writeText = vi.fn().mockResolvedValue(undefined)
@@ -88,8 +85,7 @@ describe('onboarding modals', () => {
     expect(state.wifiSsid).toBe('Garden')
     expect(state.wifiPassword).toBe('secret')
 
-    expect(screen.getByDisplayValue('localhost')).toBeInTheDocument()
-    expect(screen.getByLabelText(/^username/i)).toHaveValue('')
+    expect(screen.getByDisplayValue('http://localhost:8080')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /done/i }))
     expect(emitted().close).toHaveLength(1)

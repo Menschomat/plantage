@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { CirclePlus, Cpu, Leaf, Pencil, Trash2, X } from '@lucide/vue'
+import { ref } from 'vue'
+import { Camera, CirclePlus, Cpu, Leaf, Pencil, Trash2, X } from '@lucide/vue'
 import type { Location, MetricReading, Plant, PlantMetricAssignment } from '../api'
 import MetricReadingBadge from '../components/MetricReadingBadge.vue'
+import PlantGalleryModal from '../components/PlantGalleryModal.vue'
 import { getMetricLabel } from '../utils/metricHelpers'
 
 defineProps<{
@@ -25,6 +27,8 @@ defineEmits<{
   removeAssignment: [plantId: string, assignmentId: string]
   quickOnboard: [plant: Plant]
 }>()
+
+const activeGalleryPlant = ref<Plant | null>(null)
 </script>
 
 <template>
@@ -142,6 +146,9 @@ defineEmits<{
                 </div>
               </div>
               <div class="flex shrink-0 gap-0.5">
+                <button class="rounded-lg p-1.5 text-text-muted hover:bg-panel-bg hover:text-brand transition-colors cursor-pointer" type="button" title="View Plant Photos" @click="activeGalleryPlant = plant">
+                  <Camera class="size-4" />
+                </button>
                 <button class="rounded-lg p-1.5 text-text-muted hover:bg-panel-bg hover:text-text-primary transition-colors cursor-pointer" type="button" title="Edit plant" @click="$emit('editPlant', plant)">
                   <Pencil class="size-4" />
                 </button>
@@ -206,5 +213,12 @@ defineEmits<{
         </article>
       </div>
     </div>
+
+    <PlantGalleryModal
+      v-if="activeGalleryPlant"
+      :plant-id="activeGalleryPlant.id"
+      :plant-name="activeGalleryPlant.name"
+      @close="activeGalleryPlant = null"
+    />
   </div>
 </template>
