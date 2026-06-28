@@ -61,12 +61,11 @@ async function loadData() {
   loading.value = true
   clearMessages()
   try {
-    const [locationData, plantData, deviceData, sensorData, mqttConfig] = await Promise.all([
+    const [locationData, plantData, deviceData, sensorData] = await Promise.all([
       api.listLocations(),
       api.listPlants(),
       api.listSensorDevices(),
       api.listMetrics(),
-      api.getMqttConfig().catch(() => null),
     ])
     locations.value = locationData
     plants.value = plantData
@@ -74,13 +73,6 @@ async function loadData() {
     metrics.value = sensorData
     plantForm.locationId = plantForm.locationId ?? locationData[0]?.id ?? null
     metricForm.deviceId = metricForm.deviceId ?? deviceData[0]?.id ?? null
-
-    if (mqttConfig) {
-      if (!onboarding.mqttHost) onboarding.mqttHost = mqttConfig.mqttHost
-      if (!onboarding.mqttPort) onboarding.mqttPort = mqttConfig.mqttPort
-      if (!onboarding.mqttUsername) onboarding.mqttUsername = mqttConfig.mqttUsername
-      if (!onboarding.mqttPassword) onboarding.mqttPassword = mqttConfig.mqttPassword
-    }
 
     await loadAssignmentsAndReadings(plantData, sensorData)
   } catch (requestError) {
