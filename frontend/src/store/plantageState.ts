@@ -69,13 +69,20 @@ export const quickOnboarding = reactive({
   loading: false,
 })
 
+function defaultApiUrl(): string {
+  const saved = localStorage.getItem('plantage_api_url')
+  if (saved) return saved
+  const host = window.location.hostname || 'localhost'
+  return `${window.location.protocol}//${host}:8080`
+}
+
 export const onboarding = reactive({
   visible: false,
   deviceId: null as string | null,
   deviceKey: '',
   deviceName: '',
   deviceToken: '',
-  apiUrl: localStorage.getItem('plantage_api_url') || window.location.origin,
+  apiUrl: defaultApiUrl(),
   wifiSsid: localStorage.getItem('plantage_wifi_ssid') || '',
   wifiPassword: localStorage.getItem('plantage_wifi_password') || '',
 })
