@@ -22,6 +22,8 @@ esp32/                MicroPython firmware for ESP32-S3-CAM moisture readings
 docker compose up mosquitto  # run local MQTT broker for ESP32 readings
 cd frontend && npm run dev      # run the Vue dev server
 cd frontend && npm run build    # typecheck and build frontend into Quarkus static resources
+make test             # run tests across all modules (backend, frontend, esp32)
+make test-coverage    # run test suites with code coverage reports across all modules
 make -C esp32 install     # clean and copy ESP32 firmware files, preserving credentials
 make -C esp32 clean-install  # install firmware and remove saved ESP32 credentials/config
 ```
@@ -34,7 +36,10 @@ Use Java 21 language level and four-space indentation. Keep REST resources, DTOs
 
 ## Testing Guidelines
 
-Write Quarkus tests for API behavior before or alongside implementation. Tests should exercise the real PostgreSQL database through Dev Services/Testcontainers and verify Liquibase-backed schema behavior. Name test classes after the resource under test, for example `PlantResourceTest`. For frontend changes, run `npm run build` from `frontend/` at minimum.
+Always follow Test-Driven Development (TDD) principles: write tests before or alongside implementation. Maintain at least 80% automated test coverage across all project modules (Backend, Frontend, and ESP32 Firmware). 
+* **Backend**: Write Quarkus REST and persistence tests exercising real PostgreSQL via Testcontainers/Dev Services. Name test classes after the resource under test (e.g. `PlantResourceTest`).
+* **Frontend**: Write Vitest unit/component tests for stores, utilities, and Vue components (`npm run test:coverage`). Run `npm run build` at minimum for verification.
+* **ESP32 Firmware**: Write pytest unit tests with hardware mocks for MicroPython firmware modules in `esp32/` (`pytest --cov=esp32`).
 
 ## Commit & Pull Request Guidelines
 
