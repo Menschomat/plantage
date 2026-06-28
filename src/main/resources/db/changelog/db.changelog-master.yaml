@@ -347,3 +347,49 @@ databaseChangeLog:
             tableName: metric_readings
             oldColumnName: sensor_id
             newColumnName: metric_id
+
+  - changeSet:
+      id: 008-create-device-snapshots
+      author: codex
+      changes:
+        - createTable:
+            tableName: device_snapshots
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: device_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: captured_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: device_snapshots
+            baseColumnNames: device_id
+            constraintName: fk_device_snapshots_device
+            referencedTableName: sensor_devices
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - createIndex:
+            tableName: device_snapshots
+            indexName: idx_device_snapshots_device_captured
+            columns:
+              - column:
+                  name: device_id
+              - column:
+                  name: captured_at
+                  descending: true
