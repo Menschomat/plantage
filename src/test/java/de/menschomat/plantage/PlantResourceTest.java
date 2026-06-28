@@ -136,6 +136,56 @@ public class PlantResourceTest extends ResourceTestSupport {
                 .body("status", equalTo(409));
     }
 
+    @Test
+    void assignsAndUnassignsCameraToPlant() {
+        String locationId = LocationResourceTest.createLocation("Balcony");
+        String plantId = createPlant("Tomato", locationId);
+
+        String deviceId = given()
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"deviceKey":"cam-esp32","name":"Camera ESP32","mqttUsername":null}
+                        """)
+                .when()
+                .post("/api/v1/sensor-devices")
+                .then()
+                .statusCode(201)
+                .extract()
+                .path("id");
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+                        {"deviceId":"%s"}
+                        """.formatted(deviceId))
+                .when()
+                .post("/api/v1/plants/{id}/cameras", plantId)
+                .then()
+                .statusCode(201)
+                .body("id", equalTo(deviceId));
+
+        given()
+                .when()
+                .get("/api/v1/plants/{id}/cameras", plantId)
+                .then()
+                .statusCode(200)
+                .body("", hasSize(1))
+                .body("[0].id", equalTo(deviceId));
+
+        given()
+                .when()
+                .delete("/api/v1/plants/{id}/cameras/{deviceId}", plantId, deviceId)
+                .then()
+                .statusCode(204);
+
+        given()
+                .when()
+                .get("/api/v1/plants/{id}/cameras", plantId)
+                .then()
+                .statusCode(200)
+                .body("", hasSize(0));
+    }
+
     static String createPlant(String name, String locationId) {
         return given()
                 .contentType(ContentType.JSON)

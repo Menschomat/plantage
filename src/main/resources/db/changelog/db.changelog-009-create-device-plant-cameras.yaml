@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-create-device-plant-cameras
+      author: codex
+      changes:
+        - createTable:
+            tableName: device_plant_cameras
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: device_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_device_plant_cameras_device
+                    references: sensor_devices(id)
+              - column:
+                  name: plant_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_device_plant_cameras_plant
+                    references: plants(id)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: device_plant_cameras
+            columnNames: device_id, plant_id
+            constraintName: uq_device_plant_cameras
+        - createIndex:
+            tableName: device_plant_cameras
+            indexName: idx_device_plant_cameras_plant_id
+            columns:
+              - column:
+                  name: plant_id

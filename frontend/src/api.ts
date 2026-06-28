@@ -222,19 +222,17 @@ export const api = {
     request<MetricReading>(`/api/v1/metrics/${metricId}/readings/latest`),
   getDeviceSnapshots: (deviceId: string) =>
     request<DeviceSnapshot[]>(`/api/v1/sensor-devices/${deviceId}/snapshots`),
-  getPlantSnapshots: async (plantId: string) => {
-    // Fetch plant metric assignments to find associated device
-    const assignments = await request<PlantMetricAssignment[]>(`/api/v1/plants/${plantId}/metrics`)
-    if (assignments.length === 0) return []
-    // Fetch metrics to find deviceId
-    const allMetrics = await request<Metric[]>('/api/v1/metrics')
-    const linkedMetricIds = new Set(assignments.map((a) => a.metricId))
-    const linkedDeviceIds = new Set(allMetrics.filter((m) => linkedMetricIds.has(m.id)).map((m) => m.deviceId))
-    const results: DeviceSnapshot[] = []
-    for (const devId of linkedDeviceIds) {
-      const snaps = await request<DeviceSnapshot[]>(`/api/v1/sensor-devices/${devId}/snapshots`)
-      results.push(...snaps)
-    }
-    return results.sort((a, b) => b.capturedAt.localeCompare(a.capturedAt))
-  },
+  getPlantSnapshots: (plantId: string) =>
+    request<DeviceSnapshot[]>(`/api/v1/plants/${plantId}/snapshots`),
+  getPlantCameras: (plantId: string) =>
+    request<SensorDevice[]>(`/api/v1/plants/${plantId}/cameras`),
+  assignCameraToPlant: (plantId: string, deviceId: string) =>
+    request<SensorDevice>(`/api/v1/plants/${plantId}/cameras`, {
+      method: 'POST',
+      body: JSON.stringify({ deviceId }),
+    }),
+  unassignCameraFromPlant: (plantId: string, deviceId: string) =>
+    request<void>(`/api/v1/plants/${plantId}/cameras/${deviceId}`, {
+      method: 'DELETE',
+    }),
 }

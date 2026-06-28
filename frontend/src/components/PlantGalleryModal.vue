@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, watch, nextTick } from 'vue'
-import { Camera, ChevronLeft, ChevronRight, X } from '@lucide/vue'
-import { api, type DeviceSnapshot } from '../api'
+import { Camera, ChevronLeft, ChevronRight, Settings2, X } from '@lucide/vue'
+import { api, type DeviceSnapshot, type SensorDevice } from '../api'
 
 const props = defineProps<{
   plantId: string
@@ -13,18 +13,36 @@ defineEmits<{
 }>()
 
 const snapshots = ref<DeviceSnapshot[]>([])
+const assignedCameras = ref<SensorDevice[]>([])
+const availableDevices = ref<SensorDevice[]>([])
+const showSettings = ref(false)
 const loading = ref(true)
 const selectedIndex = ref(0)
 const thumbRefs = ref<HTMLElement[]>([])
 
-onMounted(async () => {
+async function loadData() {
+  loading.value = true
   try {
-    snapshots.value = await api.getPlantSnapshots(props.plantId)
+    const [snaps, cameras, devices] = await Promise.all([
+      api.getPlantSnapshots(props.plantId),
+      api.getPlantCameras(props.plantId),
+      api.listSensorDevices(),
+    ])
+    snapshots.value = snaps
+    assignedCameras.value = cameras
+    availableDevices.value = devices
+    if (selectedIndex.value >= snaps.length) {
+      selectedIndex.value = Math.max(0, snaps.length - 1)
+    }
   } catch (err) {
-    console.error('Failed to load plant snapshots:', err)
+    console.error('Failed to load plant gallery data:', err)
   } finally {
     loading.value = false
   }
+}
+
+onMounted(() => {
+  loadData()
 })
 
 watch(selectedIndex, async (newIdx) => {
@@ -34,6 +52,20 @@ watch(selectedIndex, async (newIdx) => {
     target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
   }
 })
+
+async function toggleCameraAssignment(device: SensorDevice) {
+  const isAssigned = assignedCameras.value.some((c) => c.id === device.id)
+  try {
+    if (isAssigned) {
+      await api.unassignCameraFromPlant(props.plantId, device.id)
+    } else {
+      await api.assignCameraToPlant(props.plantId, device.id)
+    }
+    await loadData()
+  } catch (err) {
+    console.error('Failed to update camera assignment:', err)
+  }
+}
 
 function prev() {
   if (snapshots.value.length === 0) return
@@ -63,9 +95,46 @@ function formatDate(iso: string) {
           <Camera class="size-5 text-brand" />
           <h3 class="text-lg font-bold text-text-primary">Photo Gallery: {{ plantName }}</h3>
         </div>
-        <button class="rounded-lg p-1.5 text-text-muted hover:bg-panel-bg hover:text-text-primary cursor-pointer" type="button" @click="$emit('close')">
-          <X class="size-5" />
-        </button>
+        <div class="flex items-center gap-1">
+          <button
+            class="rounded-lg p-1.5 transition-colors cursor-pointer"
+            :class="showSettings ? 'bg-badge-bg text-brand' : 'text-text-muted hover:bg-panel-bg hover:text-text-primary'"
+            type="button"
+            title="Manage Linked Camera Hardware"
+            @click="showSettings = !showSettings"
+          >
+            <Settings2 class="size-5" />
+          </button>
+          <button class="rounded-lg p-1.5 text-text-muted hover:bg-panel-bg hover:text-text-primary cursor-pointer" type="button" @click="$emit('close')">
+            <X class="size-5" />
+          </button>
+        </div>
+      </div>
+
+      <div v-if="showSettings" class="p-4 bg-panel-bg/80 border-b border-panel-border space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold text-text-primary uppercase tracking-wider">Linked Camera Hardware</h4>
+          <span class="text-xxs text-text-muted">Explicit One-to-Many Camera Assignment</span>
+        </div>
+        <p class="text-xs text-text-secondary">
+          Select which camera devices send snapshots to this plant gallery. If none are explicitly checked, photos automatically fall back to devices linked via soil sensors.
+        </p>
+        <div class="space-y-1.5 max-h-40 overflow-y-auto pt-1">
+          <div v-if="availableDevices.length === 0" class="text-xs text-text-muted italic">No registered devices found.</div>
+          <label
+            v-for="device in availableDevices"
+            :key="device.id"
+            class="flex items-center justify-between p-2 rounded-lg bg-card-bg border border-panel-border text-xs cursor-pointer hover:border-brand/50 transition-colors"
+          >
+            <span class="font-medium text-text-primary">{{ device.name }} <span class="text-text-muted font-mono">({{ device.deviceKey }})</span></span>
+            <input
+              type="checkbox"
+              class="rounded text-brand focus:ring-brand cursor-pointer"
+              :checked="assignedCameras.some((c) => c.id === device.id)"
+              @change="toggleCameraAssignment(device)"
+            />
+          </label>
+        </div>
       </div>
 
       <div class="flex-1 overflow-y-auto py-6 flex flex-col items-center justify-center min-h-[340px]">
