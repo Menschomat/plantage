@@ -31,7 +31,7 @@ test-esp32:
 
 .PHONY: mock-device mock-device-sine
 mock-device:
-	uv run --project esp32 python tools/mock_device.py $(if $(DEVICE),--device-key $(DEVICE),) $(if $(TOKEN),--token $(TOKEN),)
+	uv run --project esp32 python tools/mock_device.py --enable-camera $(if $(DEVICE),--device-key $(DEVICE),) $(if $(TOKEN),--token $(TOKEN),)
 
 mock-device-sine:
-	uv run --project esp32 python tools/mock_device.py --mode sine $(if $(DEVICE),--device-key $(DEVICE),) $(if $(TOKEN),--token $(TOKEN),)
+	uv run --project esp32 python tools/mock_device.py --mode sine --enable-camera $(if $(DEVICE),--device-key $(DEVICE),) $(if $(TOKEN),--token $(TOKEN),)
