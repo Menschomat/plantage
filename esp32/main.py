@@ -208,16 +208,17 @@ def run():
             except Exception as error:
                 print("rest: post failed", error)
 
-        # Check if BOOT reset button is being long-pressed
-        try:
-            from wifi_setup import check_reset_button
-            if check_reset_button():
-                import machine
-                machine.reset()
-        except Exception:
-            pass
-
-        time.sleep(SAMPLE_INTERVAL_MS / 1000)
+        # Sleep in small 100ms intervals so button press is detected instantly at any time
+        sleep_end = time.time() + (SAMPLE_INTERVAL_MS / 1000)
+        while time.time() < sleep_end:
+            try:
+                from wifi_setup import check_reset_button
+                if check_reset_button():
+                    import machine
+                    machine.reset()
+            except Exception:
+                pass
+            time.sleep(0.1)
 
 
 if __name__ == "__main__":
