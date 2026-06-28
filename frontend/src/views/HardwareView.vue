@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CirclePlus, Cpu, QrCode, Pencil, Trash2, Radio, BookOpen } from '@lucide/vue'
+import { CirclePlus, Cpu, QrCode, Pencil, Trash2, Radio, BookOpen, Network } from '@lucide/vue'
 import { ref } from 'vue'
 import type { Metric, MetricReading, SensorDevice } from '../api'
 import MetricReadingBadge from '../components/MetricReadingBadge.vue'
@@ -77,7 +77,20 @@ const pendingSetupDevice = ref<SensorDevice | null>(null)
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0 flex-1">
                 <h3 class="font-bold text-text-primary text-base truncate">{{ device.name }}</h3>
-                <p class="font-mono text-xs text-text-muted bg-panel-bg px-1.5 py-0.5 rounded inline-block mt-1 break-all max-w-full">Key: {{ device.deviceKey }}</p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="font-mono text-xs text-text-muted bg-panel-bg px-1.5 py-0.5 rounded break-all max-w-full">Key: {{ device.deviceKey }}</span>
+                  <a
+                    v-if="device.ipAddress"
+                    :href="'http://' + device.ipAddress"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-mono text-xs font-semibold text-brand bg-brand/10 border border-brand/20 px-2 py-0.5 rounded hover:bg-brand/20 transition-colors inline-flex items-center gap-1 cursor-pointer"
+                    title="Open device local network address"
+                  >
+                    <Network class="size-3" />
+                    {{ device.ipAddress }}
+                  </a>
+                </div>
                 <p class="mt-1.5 text-xs text-text-muted">
                   Last seen: <span class="font-bold text-text-secondary">{{ formatLastSeen(device.lastSeenAt) }}</span>
                   <span v-if="!device.lastSeenAt" class="block text-xxs font-semibold text-amber-700">Waiting for first reading</span>

@@ -9,6 +9,7 @@ public record SensorDeviceResponse(
         String name,
         String mqttUsername,
         String deviceToken,
+        String ipAddress,
         OffsetDateTime lastSeenAt,
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt
@@ -24,6 +25,7 @@ public record SensorDeviceResponse(
                 device.name,
                 device.mqttUsername,
                 deviceToken,
+                device.ipAddress,
                 device.lastSeenAt,
                 device.createdAt,
                 device.updatedAt

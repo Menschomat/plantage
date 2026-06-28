@@ -33,6 +33,9 @@ public class SensorDevice extends PanacheEntityBase {
     @Column(name = "last_seen_at")
     public OffsetDateTime lastSeenAt;
 
+    @Column(name = "ip_address", length = 45)
+    public String ipAddress;
+
     @Column(name = "created_at", nullable = false)
     public OffsetDateTime createdAt;
 

@@ -448,3 +448,6 @@ databaseChangeLog:
               - column:
                   name: plant_id
 
+  - include:
+      file: db/changelog/db.changelog-010-add-device-ip-address.yaml
+

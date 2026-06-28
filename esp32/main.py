@@ -114,6 +114,17 @@ def measured_at():
     )
 
 
+def get_device_ip():
+    try:
+        import network
+        wlan = network.WLAN(network.STA_IF)
+        if wlan.isconnected():
+            return wlan.ifconfig()[0]
+    except Exception:
+        pass
+    return None
+
+
 def post_reading(config, raw, percent):
     api_url = config.get("apiUrl") or config.get("apiHost") or "http://localhost:8080"
     if not api_url.startswith("http"):
@@ -133,6 +144,9 @@ def post_reading(config, raw, percent):
         "measuredAt": measured_at(),
         "token": config["deviceToken"],
     }
+    device_ip = get_device_ip()
+    if device_ip:
+        payload["ipAddress"] = device_ip
     url = "{}/api/v1/sensor-devices/{}/readings".format(
         api_url.rstrip("/"),
         config["deviceKey"],

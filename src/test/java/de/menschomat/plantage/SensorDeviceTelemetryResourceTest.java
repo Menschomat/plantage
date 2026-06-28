@@ -53,6 +53,37 @@ class SensorDeviceTelemetryResourceTest extends ResourceTestSupport {
     }
 
     @Test
+    void testIngestTelemetryWithIpAddress() {
+        String payload = """
+                {
+                    "deviceKey": "esp32-test",
+                    "sensorKey": "soil-1",
+                    "type": "soil_moisture",
+                    "raw": 2000,
+                    "value": 60.0,
+                    "unit": "percent",
+                    "token": "%s",
+                    "ipAddress": "192.168.1.105"
+                }
+                """.formatted(rawToken);
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(payload)
+                .when()
+                .post("/api/v1/sensor-devices/esp32-test/readings")
+                .then()
+                .statusCode(200);
+
+        given()
+                .when()
+                .get("/api/v1/sensor-devices/" + device.id)
+                .then()
+                .statusCode(200)
+                .body("ipAddress", equalTo("192.168.1.105"));
+    }
+
+    @Test
     void testUploadSnapshot() {
         byte[] fakeJpeg = new byte[]{1, 2, 3, 4, 5};
 

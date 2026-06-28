@@ -59,6 +59,9 @@ public class MetricReadingIngestor {
         reading.persist();
 
         device.lastSeenAt = reading.receivedAt;
+        if (payload.ipAddress() != null && !payload.ipAddress().isBlank()) {
+            device.ipAddress = payload.ipAddress();
+        }
         broadcaster.publish(MetricReadingResponse.from(reading));
         return reading;
     }

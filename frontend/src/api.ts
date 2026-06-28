@@ -23,6 +23,7 @@ export interface SensorDevice {
   name: string
   mqttUsername: string | null
   deviceToken: string | null
+  ipAddress: string | null
   lastSeenAt: string | null
   createdAt: string
   updatedAt: string

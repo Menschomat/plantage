@@ -72,6 +72,16 @@ def test_measured_at():
         assert main.measured_at() is None
 
 
+def test_get_device_ip():
+    with patch.dict(sys.modules, {"network": MagicMock()}):
+        import network
+        mock_wlan = MagicMock()
+        network.WLAN.return_value = mock_wlan
+        mock_wlan.isconnected.return_value = True
+        mock_wlan.ifconfig.return_value = ("192.168.1.50", "255.255.255.0", "192.168.1.1", "8.8.8.8")
+        assert main.get_device_ip() == "192.168.1.50"
+
+
 @patch("main.urequests.post")
 def test_post_reading(mock_post):
     config = {
@@ -79,12 +89,12 @@ def test_post_reading(mock_post):
         "deviceKey": "esp32-1",
         "deviceToken": "token123",
     }
-    with patch("main.measured_at", return_value="2026-06-28T13:30:00Z"):
+    with patch("main.measured_at", return_value="2026-06-28T13:30:00Z"), patch("main.get_device_ip", return_value="192.168.1.50"):
         main.post_reading(config, 2000, 50.0)
         mock_post.assert_called_once()
         args, kwargs = mock_post.call_args
         assert args[0] == "http://localhost:8080/api/v1/sensor-devices/esp32-1/readings"
-        assert "esp32-1" in kwargs["data"]
+        assert "192.168.1.50" in kwargs["data"]
 
 
 @patch("main.urequests.post")

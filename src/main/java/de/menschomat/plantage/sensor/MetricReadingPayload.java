@@ -13,6 +13,19 @@ public record MetricReadingPayload(
         @NotNull Double value,
         @NotBlank String unit,
         OffsetDateTime measuredAt,
-        @NotBlank String token
+        @NotBlank String token,
+        String ipAddress
 ) {
+    public MetricReadingPayload(
+            String deviceKey,
+            String sensorKey,
+            String type,
+            Integer raw,
+            Double value,
+            String unit,
+            OffsetDateTime measuredAt,
+            String token
+    ) {
+        this(deviceKey, sensorKey, type, raw, value, unit, measuredAt, token, null);
+    }
 }
