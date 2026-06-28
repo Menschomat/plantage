@@ -50,19 +50,15 @@ def test_save_device_config(tmp_path, monkeypatch):
     monkeypatch.setattr(wifi_setup, "DEVICE_CONFIG_FILE", str(config_file))
 
     fields = {
-        "mqttHost": "hivemq.cloud ",
-        "mqttPort": "8883",
-        "mqttUsername": "usr ",
-        "mqttPassword": "pwd",
+        "apiUrl": "http://192.168.1.50:8080 ",
         "deviceKey": "key1 ",
         "deviceToken": "token1",
     }
     wifi_setup.save_device_config(fields)
 
     data = json.loads(config_file.read_text())
-    assert data["mqttHost"] == "hivemq.cloud"
-    assert data["mqttPort"] == 8883
-    assert data["mqttUsername"] == "usr"
+    assert data["apiUrl"] == "http://192.168.1.50:8080"
+    assert data["deviceKey"] == "key1"
 
 
 def test_connect_wifi():

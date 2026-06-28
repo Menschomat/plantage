@@ -46,3 +46,14 @@ def test_moisture_simulator_random():
     sim = MoistureSimulator(mode="random")
     raw, percent = sim.next_reading()
     assert 30.0 <= percent <= 80.0
+
+
+def test_post_telemetry_and_snapshot():
+    from tools.mock_device import post_telemetry, post_snapshot, SAMPLE_JPEG
+    with patch("urllib.request.urlopen") as mock_urlopen:
+        mock_response = MagicMock()
+        mock_response.status = 200
+        mock_urlopen.return_value.__enter__.return_value = mock_response
+
+        assert post_telemetry("http://localhost:8080/api/v1/sensor-devices/test/readings", {"key": "val"}) is True
+        assert post_snapshot("http://localhost:8080/api/v1/sensor-devices/test/snapshots", "token", SAMPLE_JPEG) is True

@@ -39,11 +39,9 @@ def save_credentials(ssid, password):
 
 
 def save_device_config(fields):
+    api_url = fields.get("apiUrl", "").strip() or fields.get("mqttHost", "").strip()
     config = {
-        "mqttHost": fields.get("mqttHost", "").strip(),
-        "mqttPort": int(fields.get("mqttPort", "1883") or "1883"),
-        "mqttUsername": fields.get("mqttUsername", "").strip(),
-        "mqttPassword": fields.get("mqttPassword", ""),
+        "apiUrl": api_url,
         "deviceKey": fields.get("deviceKey", "").strip(),
         "deviceToken": fields.get("deviceToken", ""),
     }

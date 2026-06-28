@@ -72,40 +72,36 @@ def test_measured_at():
         assert main.measured_at() is None
 
 
-@patch("main.publish")
-def test_publish_reading(mock_publish):
+@patch("main.urequests.post")
+def test_post_reading(mock_post):
     config = {
-        "mqttHost": "mqtt.example.com",
-        "mqttPort": 8883,
+        "apiUrl": "http://localhost:8080",
         "deviceKey": "esp32-1",
         "deviceToken": "token123",
-        "mqttUsername": "user",
-        "mqttPassword": "pwd",
     }
     with patch("main.measured_at", return_value="2026-06-28T13:30:00Z"):
-        main.publish_reading(config, 2000, 50.0)
-        mock_publish.assert_called_once()
-        args = mock_publish.call_args[0]
-        assert args[0] == "mqtt.example.com"
-        assert args[1] == 8883
-        assert args[4] == "plantage/devices/esp32-1/sensors/soil-1/readings"
+        main.post_reading(config, 2000, 50.0)
+        mock_post.assert_called_once()
+        args, kwargs = mock_post.call_args
+        assert args[0] == "http://localhost:8080/api/v1/sensor-devices/esp32-1/readings"
+        assert "esp32-1" in kwargs["data"]
 
 
-@patch("main.publish")
-def test_publish_reading_incomplete(mock_publish):
-    config = {"mqttHost": "mqtt.example.com"} # missing deviceKey and deviceToken
-    main.publish_reading(config, 2000, 50.0)
-    mock_publish.assert_not_called()
+@patch("main.urequests.post")
+def test_post_reading_incomplete(mock_post):
+    config = {"apiUrl": "http://localhost:8080"} # missing deviceKey and deviceToken
+    main.post_reading(config, 2000, 50.0)
+    mock_post.assert_not_called()
 
 
 @patch("main.configure_adc")
 @patch("main.read_average", return_value=2000)
-@patch("main.publish_reading")
+@patch("main.post_reading")
 @patch("time.sleep", side_effect=KeyboardInterrupt)
-def test_run(mock_sleep, mock_pub, mock_read, mock_cfg):
+def test_run(mock_sleep, mock_post_read, mock_read, mock_cfg):
     with pytest.raises(KeyboardInterrupt):
         main.run()
     mock_cfg.assert_called_once()
     mock_read.assert_called_once()
-    mock_pub.assert_called_once()
+    mock_post_read.assert_called_once()
 

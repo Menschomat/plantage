@@ -1,7 +1,29 @@
 import json
 import time
 from machine import ADC, Pin
-from mqtt_publish import publish
+
+try:
+    import urequests
+except ImportError:
+    import urllib.request
+
+    class URequestsFallback:
+        @staticmethod
+        def post(url, data=None, headers=None):
+            if headers is None:
+                headers = {}
+            if isinstance(data, str):
+                data = data.encode("utf-8")
+            req = urllib.request.Request(url, data=data, headers=headers)
+            try:
+                resp = urllib.request.urlopen(req)
+                resp.close = lambda: None
+                return resp
+            except Exception as e:
+                print("rest: post failed", e)
+                return None
+
+    urequests = URequestsFallback
 
 try:
     from config import (
@@ -92,10 +114,15 @@ def measured_at():
     )
 
 
-def publish_reading(config, raw, percent):
-    required = ("mqttHost", "deviceKey", "deviceToken")
-    if any(not config.get(key) for key in required):
-        print("mqtt: skipped, device_config.json is incomplete")
+def post_reading(config, raw, percent):
+    required = ("apiUrl", "deviceKey", "deviceToken")
+    # Support backward-compatible fallback for apiHost/apiUrl
+    api_url = config.get("apiUrl") or config.get("apiHost") or "http://localhost:8080"
+    if not api_url.startswith("http"):
+        api_url = "http://" + api_url
+
+    if not config.get("deviceKey") or not config.get("deviceToken"):
+        print("rest: skipped, device_config.json is incomplete")
         return
 
     payload = {
@@ -108,22 +135,19 @@ def publish_reading(config, raw, percent):
         "measuredAt": measured_at(),
         "token": config["deviceToken"],
     }
-    topic = "plantage/devices/{}/sensors/{}/readings".format(
+    url = "{}/api/v1/sensor-devices/{}/readings".format(
+        api_url.rstrip("/"),
         config["deviceKey"],
-        SENSOR_KEY,
     )
 
-    publish(
-        config["mqttHost"],
-        int(config.get("mqttPort", 1883)),
-        config.get("mqttUsername", ""),
-        config.get("mqttPassword", ""),
-        topic,
-        json.dumps(payload),
-        "plantage-{}".format(config["deviceKey"]),
-        qos=1,
+    response = urequests.post(
+        url,
+        data=json.dumps(payload),
+        headers={"Content-Type": "application/json"},
     )
-    print("mqtt: published", topic)
+    if hasattr(response, "close"):
+        response.close()
+    print("rest: posted to", url)
 
 
 def run():
@@ -150,9 +174,9 @@ def run():
                 )
             )
             try:
-                publish_reading(device_config, raw, percent)
+                post_reading(device_config, raw, percent)
             except Exception as error:
-                print("mqtt: publish failed", error)
+                print("rest: post failed", error)
 
         time.sleep(SAMPLE_INTERVAL_MS / 1000)
 
