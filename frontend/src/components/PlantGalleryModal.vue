@@ -117,7 +117,7 @@ function formatDate(iso: string) {
           <span class="text-xxs text-text-muted">Explicit One-to-Many Camera Assignment</span>
         </div>
         <p class="text-xs text-text-secondary">
-          Select which camera devices send snapshots to this plant gallery. If none are explicitly checked, photos automatically fall back to devices linked via soil sensors.
+          Select which camera devices send snapshots to this plant gallery. Camera devices must be explicitly assigned to display photos here.
         </p>
         <div class="space-y-1.5 max-h-40 overflow-y-auto pt-1">
           <div v-if="availableDevices.length === 0" class="text-xs text-text-muted italic">No registered devices found.</div>
@@ -146,7 +146,7 @@ function formatDate(iso: string) {
           <Camera class="size-12 text-text-muted mx-auto mb-2 opacity-40" />
           <p class="text-sm font-semibold text-text-secondary">No plant photos captured yet</p>
           <p class="text-xs text-text-muted mt-1 max-w-xs mx-auto">
-            Enable the ESP32-S3-CAM camera module or run <code class="font-mono bg-panel-bg px-1 py-0.5 rounded">make mock-device --enable-camera</code> to simulate photos.
+            Click the <Settings2 class="inline size-3.5 text-brand" /> icon above to explicitly link a camera device, or run <code class="font-mono bg-panel-bg px-1 py-0.5 rounded">make mock-device --enable-camera</code> to simulate uploads.
           </p>
         </div>
 

@@ -148,18 +148,11 @@ public class PlantResource {
         int max = limit == null ? 20 : Math.max(1, Math.min(limit, 100));
 
         List<DevicePlantCamera> cameraAssignments = DevicePlantCamera.list("plant.id", id);
-        List<UUID> deviceIds;
-        if (!cameraAssignments.isEmpty()) {
-            deviceIds = cameraAssignments.stream().map(a -> a.device.id).toList();
-        } else {
-            List<PlantMetric> metrics = PlantMetric.list("plant.id", id);
-            deviceIds = metrics.stream().map(m -> m.metric.device.id).distinct().toList();
-        }
-
-        if (deviceIds.isEmpty()) {
+        if (cameraAssignments.isEmpty()) {
             return List.of();
         }
 
+        List<UUID> deviceIds = cameraAssignments.stream().map(a -> a.device.id).toList();
         return DeviceSnapshot.<DeviceSnapshot>find("device.id in ?1 order by capturedAt desc", deviceIds)
                 .page(0, max)
                 .list()
