@@ -208,12 +208,14 @@ def run():
             except Exception as error:
                 print("rest: post failed", error)
 
-        # Capture photo snapshot every 6th telemetry cycle (~30 seconds)
-        if reading_number % 6 == 1:
-            try:
-                post_snapshot(device_config)
-            except Exception as error:
-                print("camera: snapshot loop failed", error)
+        # Check if BOOT reset button is being long-pressed
+        try:
+            from wifi_setup import check_reset_button
+            if check_reset_button():
+                import machine
+                machine.reset()
+        except Exception:
+            pass
 
         time.sleep(SAMPLE_INTERVAL_MS / 1000)
 

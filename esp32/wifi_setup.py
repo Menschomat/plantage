@@ -5,11 +5,13 @@ import socket
 import time
 
 try:
-    from config import AP_PASSWORD, AP_SSID, WIFI_TIMEOUT_MS
+    from config import AP_PASSWORD, AP_SSID, RESET_BUTTON_HOLD_S, RESET_BUTTON_PIN, WIFI_TIMEOUT_MS
 except ImportError:
     AP_SSID = "plantage-setup"
     AP_PASSWORD = "plantage"
     WIFI_TIMEOUT_MS = 15000
+    RESET_BUTTON_PIN = 0
+    RESET_BUTTON_HOLD_S = 3
 
 
 CREDENTIALS_FILE = "wifi.json"
@@ -246,7 +248,45 @@ def start_setup_ap():
                 pass
 
 
+def reset_saved_config():
+    import os
+    for filename in (CREDENTIALS_FILE, DEVICE_CONFIG_FILE):
+        try:
+            os.remove(filename)
+            print("reset: removed", filename)
+        except OSError:
+            pass
+
+
+def check_reset_button(pin_number=None, hold_seconds=None):
+    if pin_number is None:
+        pin_number = RESET_BUTTON_PIN
+    if hold_seconds is None:
+        hold_seconds = RESET_BUTTON_HOLD_S
+
+    try:
+        from machine import Pin
+        btn = Pin(pin_number, Pin.IN, Pin.PULL_UP)
+        if btn.value() == 0:
+            print("button: BOOT button LOW detected, hold for {}s to reset...".format(hold_seconds))
+            start = time.time()
+            while btn.value() == 0 and (time.time() - start) < hold_seconds:
+                time.sleep(0.1)
+            if (time.time() - start) >= hold_seconds:
+                print("button: long-press confirmed! Clearing saved Wi-Fi and device config...")
+                reset_saved_config()
+                return True
+    except Exception as e:
+        print("button: check failed", e)
+    return False
+
+
 def ensure_wifi():
+    if check_reset_button():
+        print("wifi: reset button pressed, starting setup mode")
+        start_setup_ap()
+        return
+
     credentials = load_credentials()
 
     if credentials:

@@ -4,6 +4,10 @@ WIFI_TIMEOUT_MS = 15000
 AP_SSID = "plantage-setup"
 AP_PASSWORD = "plantage"
 
+# Long-press BOOT button (GPIO0) for 3 seconds to reset saved Wi-Fi & device credentials
+RESET_BUTTON_PIN = 0
+RESET_BUTTON_HOLD_S = 3
+
 # ESP32-S3 GPIO4 is ADC1_CH3. It is suitable for analog reads while Wi-Fi is active.
 SENSOR_PIN = 4
 SAMPLE_INTERVAL_MS = 5000
