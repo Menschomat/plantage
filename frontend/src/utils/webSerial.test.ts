@@ -32,7 +32,6 @@ describe('webSerial utilities', () => {
 
   it('builds valid MicroPython JSON writing scripts', () => {
     const script = buildJsonSaveScript('wifi.json', { ssid: 'HomeWiFi', password: 'secret' })
-    expect(script).toContain('import json')
     expect(script).toContain('with open("wifi.json", "w") as f:')
     expect(script).toContain('HomeWiFi')
   })

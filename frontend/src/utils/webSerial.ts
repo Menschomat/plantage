@@ -20,7 +20,7 @@ export function buildFileSaveScript(filename: string, content: string): string {
 
 export function buildJsonSaveScript(filename: string, data: Record<string, unknown>): string {
   const jsonString = JSON.stringify(data)
-  return `import json\nwith open("${filename}", "w") as f:\n    f.write(${JSON.stringify(jsonString)})\n`
+  return `with open("${filename}", "w") as f:\n    f.write('''${jsonString}''')\n`
 }
 
 export class WebSerialManager {
