@@ -2,7 +2,7 @@
 """
 Plantage ESP32 Mock Device Simulator
 Simulates telemetry published by an ESP32-S3 soil moisture sensor device.
-Auto-loads MQTT credentials from .env in the project root.
+Auto-loads MQTT credentials and simulator defaults from .env in the project root.
 """
 
 import argparse
@@ -65,48 +65,56 @@ class MoistureSimulator:
 
 
 def main():
+    # Load root .env file before parsing CLI arguments so .env provides default values
+    root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    load_env_file(os.path.join(root_dir, ".env"))
+
+    env_host = os.getenv("MQTT_HOST", "localhost")
+    env_port = int(os.getenv("MQTT_PORT", "1883"))
+    env_user = os.getenv("MQTT_USERNAME", "")
+    env_pass = os.getenv("MQTT_PASSWORD", "")
+    env_ssl = os.getenv("MQTT_SSL", "false").lower() in ("true", "1", "yes") or env_port == 8883
+    env_device_key = os.getenv("MOCK_DEVICE_KEY", "mock-esp32-1")
+    env_sensor_key = os.getenv("MOCK_SENSOR_KEY", "soil-1")
+    env_token = os.getenv("MOCK_DEVICE_TOKEN", "mock-device-token")
+
     parser = argparse.ArgumentParser(description="Plantage ESP32 Mock Device Simulator")
-    parser.add_argument("--device-key", default="mock-esp32-1", help="Device key (default: mock-esp32-1)")
-    parser.add_argument("--sensor-key", default="soil-1", help="Sensor key (default: soil-1)")
-    parser.add_argument("--token", default="mock-device-token", help="Device authentication token")
+    parser.add_argument("--host", default=env_host, help=f"MQTT broker host (default from .env: {env_host})")
+    parser.add_argument("--port", type=int, default=env_port, help=f"MQTT broker port (default from .env: {env_port})")
+    parser.add_argument("--username", default=env_user, help="MQTT username")
+    parser.add_argument("--password", default=env_pass, help="MQTT password")
+    parser.add_argument("--ssl", action="store_true", default=env_ssl, help="Enable SSL/TLS for MQTT connection")
+    parser.add_argument("--device-key", default=env_device_key, help=f"Device key (default: {env_device_key})")
+    parser.add_argument("--sensor-key", default=env_sensor_key, help=f"Sensor key (default: {env_sensor_key})")
+    parser.add_argument("--token", default=env_token, help="Device authentication token")
     parser.add_argument("--mode", choices=["drying", "sine", "random"], default="drying", help="Simulation pattern")
     parser.add_argument("--interval", type=float, default=3.0, help="Interval between readings in seconds")
     parser.add_argument("--dry-raw", type=int, default=3200, help="Calibrated dry raw value")
     parser.add_argument("--wet-raw", type=int, default=1200, help="Calibrated wet raw value")
     args = parser.parse_args()
 
-    # Load root .env file
-    root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-    load_env_file(os.path.join(root_dir, ".env"))
-
-    host = os.getenv("MQTT_HOST", "localhost")
-    port = int(os.getenv("MQTT_PORT", "1883"))
-    username = os.getenv("MQTT_USERNAME", "")
-    password = os.getenv("MQTT_PASSWORD", "")
-    ssl_enabled = os.getenv("MQTT_SSL", "false").lower() in ("true", "1", "yes") or port == 8883
-
     print("==================================================")
     print(" 🌱 Plantage Mock Device Simulator Started")
     print(f" Device Key : {args.device_key}")
     print(f" Sensor Key : {args.sensor_key}")
     print(f" Pattern    : {args.mode}")
-    print(f" MQTT Broker: {host}:{port} (TLS: {ssl_enabled})")
+    print(f" MQTT Broker: {args.host}:{args.port} (TLS: {args.ssl})")
     print("==================================================")
 
     topic = f"plantage/devices/{args.device_key}/sensors/{args.sensor_key}/readings"
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"sim-{args.device_key}")
-    if username:
-        client.username_pw_set(username, password)
-    if ssl_enabled:
+    if args.username:
+        client.username_pw_set(args.username, args.password)
+    if args.ssl:
         client.tls_set()
 
     try:
-        client.connect(host, port, keepalive=60)
+        client.connect(args.host, args.port, keepalive=60)
         client.loop_start()
         print(f" Connected to MQTT broker. Publishing to topic: {topic}\n")
     except Exception as e:
-        print(f"❌ Failed to connect to MQTT broker ({host}:{port}): {e}")
+        print(f"❌ Failed to connect to MQTT broker ({args.host}:{args.port}): {e}")
         sys.exit(1)
 
     simulator = MoistureSimulator(mode=args.mode, dry_raw=args.dry_raw, wet_raw=args.wet_raw)
