@@ -1,6 +1,7 @@
 import socket
 import struct
 import time
+import ssl
 
 
 def _encode_string(value):
@@ -55,6 +56,9 @@ def publish(host, port, username, password, topic, payload, client_id, qos=1):
     sock = socket.socket()
     sock.settimeout(8)
     sock.connect((host, port))
+
+    if int(port) == 8883:
+        sock = ssl.wrap_socket(sock, server_hostname=host)
 
     try:
         flags = 0x02
